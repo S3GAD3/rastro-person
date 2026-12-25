@@ -34,7 +34,9 @@
 <style>
 /* Identity workspace refinements */
 .topbar{height:auto;min-height:110px}.logo-window{width:132px;height:102px;flex-shrink:0;background:#031333;border-radius:8px}.logo-window .brand-logo{position:static;width:100%;height:100%;object-fit:contain;transform:none;margin:0;border:0}.mainnav{top:110px}.query .qmain p{white-space:normal;overflow-wrap:anywhere}.query-toolbar{flex-wrap:wrap}.identity-help{line-height:1.55}input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #008bd2;outline-offset:2px}.report-logo{width:110px;float:right;border-radius:5px}.query-editor{width:100%;min-height:80px}.source-note a{color:#136ca2}.field label{display:block}
-@media(max-width:680px){.topbar{min-height:86px}.logo-window{width:102px;height:79px}.logo-window .brand-logo{width:100%;height:100%}.mainnav{top:86px}.query-toolbar>*{max-width:100%!important}.report-logo{width:80px}.view-title h2{font-size:1.3rem}}
+/* v2 */
+:root{--danger:#b7333c}.paste{border:1px dashed #a9c4d6;border-radius:8px;padding:10px 12px;margin-bottom:14px;background:#f8fbfd}.paste summary{cursor:pointer;font-weight:700;font-size:.82rem;color:var(--navy2)}.paste textarea{margin-top:9px;resize:vertical}.paste .btnrow{margin-top:8px}.dochint{margin-top:6px}.variant-list{display:grid;gap:10px}.variant-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.variant-group b{flex:0 0 190px;font-size:.74rem;color:#526b7e}.risk{border-radius:7px;padding:9px 12px;margin-bottom:10px;font-size:.8rem}.risk.high{background:#fff1f2;color:#8f2630}.risk.medium{background:#fff5dd;color:#674f1a}.risk.low{background:#ecf8f3;color:#176b50}#riskBox .hint{margin-bottom:10px}.prefs{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.78rem;color:var(--muted)}.prefs select{width:auto;display:inline-block;padding:7px 9px;font-size:.78rem}.query{align-items:start;grid-template-columns:42px minmax(0,1fr)}.qactions{grid-column:1/-1;display:flex;flex-wrap:wrap;min-width:0;align-self:end}.qactions .openq{flex:1 1 110px}.qmeta{flex-wrap:wrap}.query .qmain p.qdesc{font-size:.76rem}.query .qmain p.dork{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.71rem;line-height:1.5;color:#29465c;background:#f4f8fb;border-radius:5px;padding:6px 8px;margin-top:6px;max-height:9.5em;overflow:auto}.query .qmain p.dork.was-open{background:#eaf7f2}.query .qmain p.qwords{font-size:.66rem}.partq{border:1px solid #9fc3da;background:#fff;color:var(--blue);border-radius:5px;font:700 .68rem system-ui;padding:3px 7px}
+@media(max-width:680px){.variant-group b{flex-basis:100%}.prefs{display:grid;gap:9px}.prefs select{width:100%;margin-top:4px}.query .qicon{display:none}.query{grid-template-columns:minmax(0,1fr)}.topbar{min-height:86px}.logo-window{width:102px;height:79px}.logo-window .brand-logo{width:100%;height:100%}.mainnav{top:86px}.query-toolbar>*{max-width:100%!important}.report-logo{width:80px}.view-title h2{font-size:1.3rem}}
 @media print{.report-logo{float:right;width:90px}thead{display:table-header-group}tr{break-inside:avoid}}
 
 </style>
@@ -67,6 +69,7 @@
         <article class="card span-8"><div class="card-head"><h3>Identidad de partida</h3><span class="spacer"></span><span class="chip" id="validationChip">Pendiente</span></div><div class="card-body">
           <div class="mode-switch"><button class="mode active" data-mode="name">Dato principal: nombre y apellidos</button><button class="mode" data-mode="document">Dato principal: documento</button></div>
           <div class="identity-help">Puedes completar ambos bloques. El selector solo indica cuál es el dato principal; cuantos más atributos fiables añadas, mejores serán las búsquedas para descartar homónimos.</div>
+          <details class="paste" open><summary>Pegar filiación completa</summary><textarea class="control" id="pasteBox" rows="3" autocomplete="off" spellcheck="false" aria-label="Filiación en texto libre" placeholder="PÉREZ GÓMEZ, Ana María; DNI 12345678Z; nacida el 03/05/1980 en Soria; vecina de Zaragoza"></textarea><div class="btnrow"><button class="btn small primary" id="parseBtn">Rellenar campos</button><button class="btn small ghost" id="clearPasteBtn">Vaciar</button><span class="hint">Se procesa en este dispositivo.</span></div></details>
           <div class="form-grid">
             <div class="field full"><label>Referencia o denominación del objetivo</label><input id="targetLabel" placeholder="Ej.: Persona vinculada al anuncio fraudulento"></div>
             <div class="field name-field third"><label>Nombre</label><input id="firstName" autocomplete="off" placeholder="Nombre"></div>
@@ -74,11 +77,16 @@
             <div class="field name-field third"><label>Segundo apellido</label><input id="surname2" autocomplete="off" placeholder="Segundo apellido (opcional)"></div>
             <div class="field name-field"><label>Alias / variantes</label><input id="aliases" autocomplete="off" placeholder="Alias separados por comas"></div>
             <div class="field doc-field hidden"><label>Tipo de documento</label><select id="docType"><option value="dni">DNI</option><option value="nie">NIE</option><option value="passport">Pasaporte</option><option value="other">Otro identificador</option></select></div>
-            <div class="field doc-field hidden"><label>Número de documento</label><input id="documentId" autocomplete="off" spellcheck="false" placeholder="12345678Z"></div>
-            <div class="field"><label>Localidad / provincia / país</label><input id="location" placeholder="A Coruña, España"></div>
+            <div class="field doc-field hidden"><label>Número de documento</label><input id="documentId" autocomplete="off" spellcheck="false" placeholder="12345678Z"><div id="docHint" class="dochint"></div></div>
+            <div class="field"><label>Localidad / provincia / país</label><input id="location" placeholder="Zaragoza, Calatayud"></div>
             <div class="field"><label>Profesión, empresa o ámbito</label><input id="occupation" placeholder="Empresa, profesión, asociación…"></div>
             <div class="field"><label>Fecha o año de nacimiento</label><input id="birth" placeholder="AAAA o DD/MM/AAAA"></div>
+            <div class="field"><label>Lugar de nacimiento</label><input id="birthPlace" placeholder="Municipio, provincia"></div>
             <div class="field"><label>Nacionalidad / país relacionado</label><input id="country" placeholder="España"></div>
+            <div class="field"><label>Territorio para boletines y prensa</label><select id="territory"></select></div>
+            <div class="field"><label>Teléfono conocido</label><input id="phone" inputmode="tel" autocomplete="off" placeholder="Opcional"></div>
+            <div class="field"><label>Correo conocido</label><input id="email" inputmode="email" autocomplete="off" placeholder="Opcional"></div>
+            <div class="field full"><label>Excluir términos (homónimos ya descartados)</label><input id="exclude" autocomplete="off" placeholder="futbolista, notario, Real Betis"></div>
           </div>
           <div class="btnrow"><button class="btn primary" id="prepareBtn">Generar búsquedas OSINT</button><button class="btn ghost" id="clearIdentityBtn">Limpiar identidad</button><label class="checkline"><input type="checkbox" id="maskDocument" checked> Enmascarar documento en vistas e informes (JSON conserva los datos completos)</label></div>
         </div></article>
@@ -88,15 +96,15 @@
           <div class="notice" style="margin-top:15px"><b>Principio de verificación.</b> Una coincidencia de nombre, alias o documento no prueba por sí sola la identidad. Registra la fuente, la fecha y los elementos que permitan confirmar o descartar cada hallazgo.</div>
         </div></aside>
         <article class="card span-12"><div class="card-head"><h3>Resumen operativo</h3></div><div class="card-body"><div class="metric-grid"><div class="metric"><b id="mQueries">0</b><span>búsquedas preparadas</span></div><div class="metric"><b id="mOpened">0</b><span>búsquedas abiertas</span></div><div class="metric"><b id="mReviewed">0</b><span>consultas revisadas</span></div><div class="metric"><b id="mEvidence">0</b><span>evidencias</span></div><div class="metric"><b id="mSources">0</b><span>fuentes distintas</span></div></div></div></article>
-        <article class="card span-12"><div class="card-head"><h3>Variantes nominales preparadas</h3><span class="spacer"></span><button class="btn small ghost" id="copyVariantsBtn">Copiar variantes</button></div><div class="card-body"><div class="variant-list" id="nameVariants"><span class="hint">Introduce una identidad para generar variantes de búsqueda.</span></div></div></article>
+        <article class="card span-12"><div class="card-head"><h3>Variantes nominales preparadas</h3><span class="spacer"></span><button class="btn small ghost" id="copyVariantsBtn">Copiar variantes</button></div><div class="card-body"><div id="riskBox"></div><div class="variant-list" id="nameVariants"><span class="hint">Introduce una identidad para generar variantes de búsqueda.</span></div></div></article>
       </div>
     </section>
 
     <section class="view" id="searchView">
       <div class="view-title"><div class="step">02</div><div><h2>Matriz de búsqueda</h2><p>Dorks organizados por objetivo. Abre únicamente las consultas pertinentes y registra como evidencia solo resultados comprobados.</p></div></div>
       <div class="search-layout">
-        <aside class="card filterbox"><div class="card-head"><h3>Ámbitos</h3></div><div class="card-body"><div class="filter-list" id="searchFilters"></div><div class="source-note">Al abrir una consulta, sus términos completos se envían al buscador seleccionado. El enmascarado es solo visual. RASTRO-PERSON no copia resultados automáticamente. Los operadores pueden variar entre motores; Google es la referencia. <a href="https://support.google.com/websearch/answer/2466433?hl=es" target="_blank" rel="noopener noreferrer">Ayuda de operadores</a>.</div><div class="intel-box"><h4>Orientación operativa</h4><div class="intel-list" id="searchIntel"><div class="intel-item">Genera primero las consultas para obtener una lectura de cobertura.</div></div></div></div></aside>
-        <div><div class="query-toolbar"><input class="control" id="queryFilter" placeholder="Filtrar consultas…" style="max-width:300px"><select class="control" id="priorityFilter" style="max-width:180px"><option value="all">Todas las prioridades</option><option value="high">Prioridad alta</option><option value="medium">Prioridad media</option><option value="exploratory">Exploratorias</option></select><select class="control" id="engine" style="max-width:150px"><option value="google">Google</option><option value="bing">Bing</option><option value="ddg">DuckDuckGo</option><option value="yandex">Yandex</option></select><select class="control" id="reviewFilter" style="max-width:170px"><option value="all">Todas las consultas</option><option value="pending">Pendientes</option><option value="reviewed">Revisadas</option><option value="opened">Abiertas</option></select><button class="btn small ghost" id="copyQueriesBtn">Copiar visibles</button><button class="btn small ghost" id="resetReviewsBtn">Reiniciar control</button><button class="btn small primary quick-action" id="goEvidenceBtn">＋ Registrar hallazgo</button></div><div class="search-progress"><div class="progress-track"><div class="progress-fill" id="searchProgress"></div></div><div class="progress-label" id="searchProgressText">0 de 0 consultas revisadas</div></div><div class="query-grid" id="queryGrid"></div><div class="empty hidden" id="queryEmpty">Completa al menos el nombre con un apellido o un documento válido y pulsa «Generar búsquedas OSINT».</div></div>
+        <aside class="card filterbox"><div class="card-head"><h3>Ámbitos</h3></div><div class="card-body"><div class="filter-list" id="searchFilters"></div><div class="source-note">Al abrir una consulta, sus términos completos se envían al buscador seleccionado. El enmascarado es solo visual. RASTRO-PERSON no copia resultados automáticamente. Los dorks se adaptan al buscador: sintaxis y límite de palabras. Si no caben, se dividen en partes. <a href="https://support.google.com/websearch/answer/2466433?hl=es" target="_blank" rel="noopener noreferrer">Ayuda de operadores</a>.</div><div class="intel-box"><h4>Orientación operativa</h4><div class="intel-list" id="searchIntel"><div class="intel-item">Genera primero las consultas para obtener una lectura de cobertura.</div></div></div></div></aside>
+        <div><div class="query-toolbar"><input class="control" id="queryFilter" placeholder="Filtrar consultas…" style="max-width:300px"><select class="control" id="priorityFilter" style="max-width:180px"><option value="all">Todas las prioridades</option><option value="high">Prioridad alta</option><option value="medium">Prioridad media</option><option value="exploratory">Exploratorias</option></select><select class="control" id="engine" style="max-width:150px"><option value="google">Google</option><option value="bing">Bing</option><option value="ddg">DuckDuckGo</option><option value="brave">Brave</option><option value="yandex">Yandex</option></select><select class="control" id="reviewFilter" style="max-width:170px"><option value="all">Todas las consultas</option><option value="pending">Pendientes</option><option value="reviewed">Revisadas</option><option value="opened">Abiertas</option></select><button class="btn small primary" id="openNextBtn">Abrir siguiente ▸</button><button class="btn small ghost" id="addDorkBtn">＋ Dork propio</button><button class="btn small ghost" id="exportCsvBtn">Exportar CSV</button><button class="btn small ghost" id="copyQueriesBtn">Copiar visibles</button><button class="btn small ghost" id="resetReviewsBtn">Reiniciar control</button><button class="btn small primary quick-action" id="goEvidenceBtn">＋ Registrar hallazgo</button></div><div class="prefs"><label>Cobertura <select class="control" id="coverage"><option value="precise">Precisa · solo ambos órdenes</option><option value="balanced">Equilibrada · + abreviaturas</option><option value="wide">Máxima · más variantes y más partes</option></select></label><label>Fecha <select class="control" id="period"><option value="any">Cualquier fecha</option><option value="month">Último mes</option><option value="year">Último año</option><option value="five">Últimos 5 años</option></select></label><label class="checkline"><input type="checkbox" id="literal"> Búsqueda literal (Google)</label><label class="checkline"><input type="checkbox" id="spainOnly"> Solo páginas de España (Google y Brave)</label></div><p class="hint" id="engineNote"></p><div class="search-progress"><div class="progress-track"><div class="progress-fill" id="searchProgress"></div></div><div class="progress-label" id="searchProgressText">0 de 0 consultas revisadas</div></div><div class="query-grid" id="queryGrid"></div><div class="empty hidden" id="queryEmpty">Completa al menos el nombre con un apellido o un documento válido y pulsa «Generar búsquedas OSINT».</div></div>
       </div>
     </section>
 
@@ -133,7 +141,7 @@
       <div class="report-layout"><article class="report-paper" id="reportPaper"></article><aside class="card report-actions"><div class="card-head"><h3>Evaluación orientativa</h3></div><div class="card-body"><div class="score-ring" id="scoreRing"><b id="scoreValue">0%<span>cobertura documental</span></b></div><p class="scoretext" id="scoreExplanation">Sin evidencias suficientes para evaluar la cobertura documental del conjunto.</p><div class="btnrow" style="display:grid"><button class="btn primary" id="refreshReportBtn">Actualizar informe</button><button class="btn good" id="exportHtmlBtn">Exportar HTML</button><button class="btn good" id="exportTxtBtn">Exportar TXT</button><button class="btn warn" id="printReportBtn">Imprimir / guardar PDF</button><button class="btn ghost" id="copyReportBtn">Copiar texto</button></div><div class="notice" style="margin-top:14px">La puntuación resume cantidad, diversidad y confianza declarada de las fuentes. No constituye una identificación automática.</div></div></aside></div>
     </section>
   </main>
-  <footer class="footer"><span>RASTRO-PERSON v1.3.0 · Procesamiento local en el navegador · Uso profesional y responsable</span><span>Creado por S3GAD3</span></footer>
+  <footer class="footer"><span>RASTRO-PERSON v2.0.0 · Procesamiento local en el navegador · Uso profesional y responsable</span><span>Creado por S3GAD3</span></footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -145,8 +153,9 @@ const clean=v=>String(v??'').trim().replace(/\s+/g,' ');
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const safeUrl=v=>{try{const u=new URL(clean(v));return /^https?:$/.test(u.protocol)?u.href:''}catch{return''}};
 const filename=v=>(clean(v)||'RASTRO-PERSON').replace(/[^a-z0-9áéíóúüñ_-]+/gi,'_').slice(0,70);
-const state={version:'1.3.0',caseInfo:{id:'',unit:'',created:today(),updated:today()},mode:'name',subject:{label:'',firstName:'',surname1:'',surname2:'',aliases:'',documentId:'',docType:'dni',location:'',occupation:'',birth:'',country:''},maskDocument:true,queries:[],searchLog:[],searchReviews:{},evidence:[],edges:[],positions:{},selectedNode:'subject',activeCategory:'all',editEvidenceId:null};
-const categoryLabels={all:'Todas',general:'Identidad nominal',social:'Redes sociales',professional:'Profesional y académico',official:'Fuentes oficiales',documents:'Documentos y prensa',images:'Imágenes',technical:'Plataformas y alias',identity:'Documento'};
+const state={version:'2.0.0',prefs:{engine:'google',coverage:'balanced',period:'any',literal:true,spain:false},caseInfo:{id:'',unit:'',created:today(),updated:today()},mode:'name',subject:{label:'',firstName:'',surname1:'',surname2:'',aliases:'',documentId:'',docType:'dni',location:'',occupation:'',birth:'',country:'',birthPlace:'',phone:'',email:'',exclude:'',territory:'auto'},maskDocument:true,queries:[],searchLog:[],searchReviews:{},evidence:[],edges:[],positions:{},selectedNode:'subject',activeCategory:'all',editEvidenceId:null};
+const categoryLabels={all:'Todas',general:'Identidad nominal',context:'Contexto y homónimos',identity:'Documento',official:'Fuentes oficiales',territorial:'Territorio',direct:'Fuentes directas',business:'Mercantil',professional:'Profesional y académico',social:'Redes sociales',alias:'Alias y usuarios',contact:'Teléfono y correo',press:'Prensa',documents:'Documentos',events:'Deporte y cultura',images:'Imágenes',technical:'Plataformas y alias'};
+const KINDS=['web','images','news'];
 const priorityLabels={high:'Alta',medium:'Media',exploratory:'Exploratoria'};
 const typeColors={'Perfil social':'#af8cff','Nombre / identidad':'#31b8e6','Documento':'#ffc857','Alias':'#ffc857','Correo electrónico':'#ff7f87','Teléfono':'#ff7f87','Empresa / actividad':'#4dd4a4','Domicilio / ubicación':'#ff7f87','Imagen':'#af8cff','Noticia / publicación':'#7fa2bc','Registro oficial':'#4dd4a4','Otro':'#7fa2bc'};
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
@@ -157,144 +166,376 @@ function fullName(){return clean([state.subject.firstName,state.subject.surname1
 function stripAccents(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function quote(value){const v=clean(value).replace(/"/g,'');return v?`"${v}"`:''}
 function unique(values){return [...new Set(values.map(clean).filter(Boolean))]}
-function nameForms(){
- const s=state.subject,first=clean(s.firstName),surnames=clean([s.surname1,s.surname2].filter(Boolean).join(' ')),normal=clean([first,surnames].filter(Boolean).join(' ')),inverted=clean([surnames,first].filter(Boolean).join(', ')),administrative=clean([surnames,first].filter(Boolean).join(' '));
- const short=clean([first,s.surname1].filter(Boolean).join(' ')),initial=first&&s.surname1?`${first.charAt(0)}. ${clean([s.surname1,s.surname2].filter(Boolean).join(' '))}`:'';
- const manual=(s.aliases||'').split(',').map(clean).filter(Boolean);
- return unique([normal,inverted,administrative,stripAccents(normal),short,initial,...manual]);
-}
 function queryHash(value){let h=2166136261;for(const ch of value){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
-function redactDocument(text){if(!state.maskDocument||!state.subject.documentId)return text;const id=state.subject.documentId;let result=String(text);for(const v of unique([id,...(state.subject.docType==='dni'?[id.slice(0,2)+'.'+id.slice(2,5)+'.'+id.slice(5,8)+'-'+id.slice(-1)]:[]),id.slice(0,-1)+'-'+id.slice(-1),id.slice(0,-1)+' '+id.slice(-1),...(['dni','nie'].includes(state.subject.docType)?[id.slice(0,-1)]:[])]).sort((a,b)=>b.length-a.length)){if(v.length>=5)result=result.split(v).join(displayDocument())}return result}
+function redactDocument(text){if(!state.maskDocument||!state.subject.documentId)return text;let result=String(text);const d=docInfo(),slash=[...d.forms,d.body].filter(v=>v&&v.length>=5).sort((a,b)=>b.length-a.length);for(const v of slash)result=result.split(v).join(displayDocument());if(d.masked)for(const q of ['"','&quot;'])result=result.split(q+d.masked+q).join(q+'••••'+q);return result}
 function displayDocument(){const d=clean(state.subject.documentId).toUpperCase();if(!state.maskDocument||d.length<5)return d;return d.slice(0,3)+'•'.repeat(Math.max(3,d.length-5))+d.slice(-2)}
 function subjectTitle(){return state.subject.label||fullName()||displayDocument()||'Persona investigada'}
 function validateSpanishId(value,type){const v=clean(value).toUpperCase().replace(/[\s.\/-]/g,'');if(!v)return {ok:false,msg:'Sin documento'};const letters='TRWAGMYFPDXBNJZSQVHLCKE';if(type==='dni'){if(!/^\d{8}[A-Z]$/.test(v))return {ok:false,msg:'Formato DNI no válido'};return {ok:letters[Number(v.slice(0,8))%23]===v[8],msg:letters[Number(v.slice(0,8))%23]===v[8]?'DNI: control correcto (no acredita titularidad)':'Letra DNI incorrecta'}}if(type==='nie'){if(!/^[XYZ]\d{7}[A-Z]$/.test(v))return {ok:false,msg:'Formato NIE no válido'};const n=Number(({X:'0',Y:'1',Z:'2'}[v[0]])+v.slice(1,8));return {ok:letters[n%23]===v[8],msg:letters[n%23]===v[8]?'NIE: control correcto (no acredita titularidad)':'Letra NIE incorrecta'}}return {ok:v.length>=5,msg:v.length>=5?'Formato registrado':'Identificador demasiado corto'}}
-function syncFromForm(){state.subject={label:clean($('#targetLabel').value),firstName:clean($('#firstName').value),surname1:clean($('#surname1').value),surname2:clean($('#surname2').value),aliases:clean($('#aliases').value),documentId:clean($('#documentId').value).toUpperCase().replace(/[\s.\/-]/g,''),docType:$('#docType').value,location:clean($('#location').value),occupation:clean($('#occupation').value),birth:clean($('#birth').value),country:clean($('#country').value)};state.caseInfo.id=clean($('#caseId').value);state.caseInfo.unit=clean($('#unit').value);state.maskDocument=$('#maskDocument').checked;state.caseInfo.updated=today()}
-function syncToForm(){const s=state.subject;$('#targetLabel').value=s.label||'';$('#firstName').value=s.firstName||'';$('#surname1').value=s.surname1||'';$('#surname2').value=s.surname2||'';$('#aliases').value=s.aliases||'';$('#documentId').value=s.documentId||'';$('#docType').value=s.docType||'dni';$('#location').value=s.location||'';$('#occupation').value=s.occupation||'';$('#birth').value=s.birth||'';$('#country').value=s.country||'';$('#caseId').value=state.caseInfo.id||'';$('#unit').value=state.caseInfo.unit||'';$('#maskDocument').checked=state.maskDocument!==false;setMode(state.mode||'name',false)}
+function syncFromForm(){state.subject={label:clean($('#targetLabel').value),firstName:clean($('#firstName').value),surname1:clean($('#surname1').value),surname2:clean($('#surname2').value),aliases:clean($('#aliases').value),documentId:clean($('#documentId').value).toUpperCase().replace(/[\s.\/-]/g,''),docType:$('#docType').value,location:clean($('#location').value),occupation:clean($('#occupation').value),birth:clean($('#birth').value),country:clean($('#country').value),birthPlace:clean($('#birthPlace').value),phone:clean($('#phone').value),email:clean($('#email').value),exclude:clean($('#exclude').value),territory:$('#territory').value||'auto'};state.caseInfo.id=clean($('#caseId').value);state.caseInfo.unit=clean($('#unit').value);state.maskDocument=$('#maskDocument').checked;state.caseInfo.updated=today()}
+function syncToForm(){const s=state.subject;$('#targetLabel').value=s.label||'';$('#firstName').value=s.firstName||'';$('#surname1').value=s.surname1||'';$('#surname2').value=s.surname2||'';$('#aliases').value=s.aliases||'';$('#documentId').value=s.documentId||'';$('#docType').value=s.docType||'dni';$('#location').value=s.location||'';$('#occupation').value=s.occupation||'';$('#birth').value=s.birth||'';$('#country').value=s.country||'';$('#birthPlace').value=s.birthPlace||'';$('#phone').value=s.phone||'';$('#email').value=s.email||'';$('#exclude').value=s.exclude||'';$('#territory').value=s.territory||'auto';if($('#territory').selectedIndex<0)$('#territory').value='auto';syncPrefs();$('#caseId').value=state.caseInfo.id||'';$('#unit').value=state.caseInfo.unit||'';$('#maskDocument').checked=state.maskDocument!==false;setMode(state.mode||'name',false)}
 function setMode(mode,save=true){state.mode=mode;$$('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$$('.name-field,.doc-field').forEach(e=>e.classList.remove('hidden'));if(save)saveLocal()}
 $$('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-function queryTemplates(){
- const s=state.subject,n=fullName(),q=quote(n),surnames=clean([s.surname1,s.surname2].filter(Boolean).join(' ')),inverted=clean([surnames,s.firstName].filter(Boolean).join(', ')),administrative=clean([surnames,s.firstName].filter(Boolean).join(' '));
- const accentless=stripAccents(n),loc=quote(s.location),job=quote(s.occupation),birth=quote(s.birth),country=quote(s.country),doc=quote(s.documentId),aliases=unique((s.aliases||'').split(',')).slice(0,8);
- const arr=[],seen=new Set();
- const add=(category,priority,title,query,desc,kind='web')=>{const normalized=clean(query);if(!normalized||!normalized.replace(/[" ()]/g,'')||seen.has(kind+'|'+normalized))return;seen.add(kind+'|'+normalized);arr.push({id:`dork-${category}-${queryHash(kind+'|'+normalized)}`,category,priority,title,query:normalized,desc,kind})};
- if(q && s.firstName && s.surname1){
-  add('general','high','Nombre y apellidos — orden habitual',q,'Coincidencia literal: nombre seguido de todos los apellidos.');
-  add('general','high','Apellidos, nombre — orden administrativo',quote(inverted),'Coincidencia literal: apellidos, coma y nombre.');
-  add('general','medium','Apellidos nombre — sin coma',quote(administrative),'Variante usada en listados y documentos administrativos.');
-  add('general','high','Ambos órdenes del nombre',`(${q} OR ${quote(inverted)})`,'Busca conjuntamente el orden habitual y «apellidos, nombre».');
-  if(accentless&&accentless!==n)add('general','medium','Nombre sin tildes',quote(accentless),'Variante normalizada para índices que eliminan diacríticos.');
-  add('general','high','Nombre y ubicación',[q,loc].filter(Boolean).join(' '),'Reduce homónimos mediante contexto geográfico.');
-  add('general','high','Nombre y actividad',[q,job].filter(Boolean).join(' '),'Cruce con empresa, profesión o ámbito conocido.');
-  add('general','high','Nombre y fecha de nacimiento',[q,birth].filter(Boolean).join(' '),'Desambiguación cronológica.');
-  add('general','medium','Nombre y país',[q,country].filter(Boolean).join(' '),'Contexto territorial amplio.');
+/* ===== MOTOR DE DORKS v2 · datos de referencia ===== */
+// Dominios de boletines contrastados en diciembre de 2026. site: cubre también los subdominios.
+const TERRITORIES={
+ 'Andalucía':{web:['juntadeandalucia.es'],bol:['juntadeandalucia.es/boja'],prov:{'Almería':['dipalme.org'],'Cádiz':['bopcadiz.es'],'Córdoba':['bop.dipucordoba.es'],'Granada':['bop2.dipgra.es'],'Huelva':['sede.diphuelva.es'],'Jaén':['bop.dipujaen.es'],'Málaga':['bopmalaga.es'],'Sevilla':['dipusevilla.es']},press:['diariosur.es','ideal.es','diariodesevilla.es','diariocordoba.com','malagahoy.es','granadahoy.com','diariodecadiz.es','huelvainformacion.es','diariodealmeria.es','diariojaen.es']},
+ 'Aragón':{web:['aragon.es'],bol:['boa.aragon.es'],prov:{'Huesca':['bop.dphuesca.es'],'Teruel':['dpteruel.es'],'Zaragoza':['bop.dpz.es']},press:['heraldo.es','elperiodicodearagon.com','diariodelaltoaragon.es','diariodeteruel.es']},
+ 'Principado de Asturias':{web:['asturias.es'],bol:['sede.asturias.es'],prov:{'Asturias':[]},press:['lne.es','elcomercio.es']},
+ 'Illes Balears':{web:['caib.es'],bol:['caib.es/eboibfront'],prov:{'Baleares':[]},press:['diariodemallorca.es','ultimahora.es','diariodeibiza.es','menorca.info']},
+ 'Canarias':{web:['gobiernodecanarias.org'],bol:['gobiernodecanarias.org/boc'],prov:{'Las Palmas':['boplaspalmas.net','boplaspalmas.com'],'Santa Cruz de Tenerife':['bopsantacruzdetenerife.es']},press:['canarias7.es','laprovincia.es','eldia.es','diariodeavisos.elespanol.com']},
+ 'Cantabria':{web:['cantabria.es'],bol:['boc.cantabria.es'],prov:{'Cantabria':[]},press:['eldiariomontanes.es']},
+ 'Castilla-La Mancha':{web:['castillalamancha.es'],bol:['docm.jccm.es','docm.castillalamancha.es'],prov:{'Albacete':['dipualba.es'],'Ciudad Real':['bop.dipucr.es'],'Cuenca':['dipucuenca.es'],'Guadalajara':['boletin.dguadalajara.es'],'Toledo':['bop.diputoledo.es']},press:['lanzadigital.com','encastillalamancha.es','latribunadealbacete.es','latribunadetoledo.es','latribunadeciudadreal.es','vocesdecuenca.com']},
+ 'Castilla y León':{web:['jcyl.es'],bol:['bocyl.jcyl.es'],prov:{'Ávila':['diputacionavila.es'],'Burgos':['bopbur.diputaciondeburgos.es'],'León':['bop.dipuleon.es'],'Palencia':['diputaciondepalencia.es'],'Salamanca':['sede.diputaciondesalamanca.gob.es'],'Segovia':['dipsegovia.es'],'Soria':['bop.dipsoria.es'],'Valladolid':['bop.sede.diputaciondevalladolid.es'],'Zamora':['diputaciondezamora.es']},press:['elnortedecastilla.es','diariodeleon.es','diariodeburgos.es','lagacetadesalamanca.es','laopiniondezamora.es','diariopalentino.es','heraldodiariodesoria.es','eladelantado.com','diariodeavila.es']},
+ 'Cataluña':{web:['gencat.cat'],bol:['dogc.gencat.cat'],prov:{'Barcelona':['bop.diba.cat'],'Girona':['ddgi.cat'],'Lleida':['ebop.diputaciolleida.cat'],'Tarragona':['dipta.cat']},press:['lavanguardia.com','elperiodico.com','ara.cat','elpuntavui.cat','diaridetarragona.com','diaridegirona.cat','segre.com','regio7.cat']},
+ 'Comunitat Valenciana':{web:['gva.es'],bol:['dogv.gva.es'],prov:{'Alicante':['diputacionalicante.es'],'Castellón':['bop.dipcas.es'],'Valencia':['bop.dival.es']},press:['levante-emv.com','lasprovincias.es','informacion.es','elperiodicomediterraneo.com','valenciaplaza.com']},
+ 'Extremadura':{web:['juntaex.es'],bol:['doe.juntaex.es'],prov:{'Badajoz':['dip-badajoz.es'],'Cáceres':['bop.dip-caceres.es']},press:['hoy.es','elperiodicoextremadura.com']},
+ 'Galicia':{web:['xunta.gal'],bol:['xunta.gal/diario-oficial-galicia'],prov:{'A Coruña':['bop.dacoruna.gal'],'Lugo':['deputacionlugo.gal'],'Ourense':['bop.depourense.es'],'Pontevedra':['boppo.depo.gal']},press:['lavozdegalicia.es','farodevigo.es','laopinioncoruna.es','elprogreso.es','laregion.es']},
+ 'La Rioja':{web:['larioja.org'],bol:['web.larioja.org'],prov:{'La Rioja':[]},press:['larioja.com','nuevecuatrouno.com']},
+ 'Comunidad de Madrid':{web:['comunidad.madrid'],bol:['bocm.es'],prov:{'Madrid':[]},press:['madridiario.es','telemadrid.es']},
+ 'Región de Murcia':{web:['carm.es'],bol:['borm.es'],prov:{'Murcia':[]},press:['laverdad.es','laopiniondemurcia.es']},
+ 'Navarra':{web:['navarra.es'],bol:['bon.navarra.es'],prov:{'Navarra':[]},press:['diariodenavarra.es','noticiasdenavarra.com']},
+ 'País Vasco':{web:['euskadi.eus'],bol:['euskadi.eus'],prov:{'Álava':['araba.eus'],'Bizkaia':['bizkaia.eus'],'Gipuzkoa':['egoitza.gipuzkoa.eus']},press:['elcorreo.com','diariovasco.com','deia.eus','noticiasdegipuzkoa.eus','noticiasdealava.eus']},
+ 'Ceuta':{web:['ceuta.es'],bol:['ceuta.es/ceuta/bocce'],prov:{'Ceuta':[]},press:['elfarodeceuta.es','ceutaactualidad.com']},
+ 'Melilla':{web:['melilla.es'],bol:['bomemelilla.es'],prov:{'Melilla':[]},press:['melillahoy.es','elfarodemelilla.es']}
+};
+const PLACE_ALIASES={'vizcaya':'Bizkaia','bilbao':'Bizkaia','guipuzcoa':'Gipuzkoa','san sebastian':'Gipuzkoa','donostia':'Gipuzkoa','araba':'Álava','vitoria':'Álava','gerona':'Girona','lerida':'Lleida','orense':'Ourense','la coruna':'A Coruña','coruna':'A Coruña','mallorca':'Baleares','menorca':'Baleares','ibiza':'Baleares','palma':'Baleares','illes balears':'Baleares','tenerife':'Santa Cruz de Tenerife','gran canaria':'Las Palmas','lanzarote':'Las Palmas','fuerteventura':'Las Palmas','oviedo':'Asturias','gijon':'Asturias','santander':'Cantabria','logrono':'La Rioja','pamplona':'Navarra','alacant':'Alicante','castello':'Castellón','rioja':'La Rioja','euskadi':'País Vasco','catalunya':'Cataluña','comunidad valenciana':'Comunitat Valenciana'};
+const EQUIV={
+ 'francisco':['Paco','Fran','Curro','Francesc','Patxi'],'jose':['Pepe','Josep','Xosé','Joseba'],'antonio':['Toni','Antoni','Toño','Antón'],'manuel':['Manolo','Manu','Manel'],'juan':['Joan','Xoán','Jon'],'javier':['Javi','Xavier','Xabier'],'ignacio':['Nacho','Iñaki','Ignasi'],'jorge':['Jordi','Xurxo','Gorka'],'miguel':['Miquel','Mikel'],'pedro':['Pere','Peio','Peru'],'pablo':['Pau','Paulo'],'carlos':['Carles','Karlos'],'luis':['Lluís','Lois','Koldo'],'enrique':['Quique','Kike','Enric'],'andres':['Andreu','Ander'],'esteban':['Esteve','Estevo'],'fernando':['Fer','Ferran','Nando'],'guillermo':['Guille','Guillem'],'jaime':['Jaume','Xaime'],'jesus':['Chus','Suso','Josu'],'joaquin':['Quim','Joaquim','Ximo'],'rafael':['Rafa','Rafel'],'vicente':['Vicent','Vicenç'],'eduardo':['Edu','Eduard'],'alberto':['Albert','Berto'],'alejandro':['Álex','Alejo','Alexandre'],'daniel':['Dani'],'david':['Davide'],'sergio':['Sergi'],'santiago':['Santi','Yago'],'roberto':['Robert','Rober'],'ricardo':['Ricard','Richi'],'raimundo':['Ramón'],'ramon':['Moncho','Raimon'],'salvador':['Salva'],'sebastian':['Sebas','Sebastià'],'tomas':['Tomàs','Tomé'],'gregorio':['Goyo','Gregori'],'felipe':['Felip','Pipe'],'agustin':['Agustí','Tino'],'angel':['Àngel','Anxo'],'marcos':['Marc'],'mateo':['Mateu'],'oscar':['Òscar'],'victor':['Víctor Manuel'],'eugenio':['Eugeni','Uxío'],
+ 'maria':['Mari','Miren'],'dolores':['Lola','Loli','Dolors'],'concepcion':['Concha','Conchi','Conxa'],'consuelo':['Chelo','Consol'],'mercedes':['Merche','Mercè','Merchi'],'rosario':['Charo','Roser'],'josefa':['Pepa','Fina','Josefina'],'francisca':['Paca','Paqui','Francesca'],'isabel':['Isa','Elisabet','Sabela'],'pilar':['Pili'],'carmen':['Carme','Mamen','Carmela'],'teresa':['Tere','Maite','Teresa'],'montserrat':['Montse'],'inmaculada':['Inma','Imma'],'encarnacion':['Encarna','Encarni'],'ana':['Anna','Ane'],'catalina':['Caterina','Cata'],'elena':['Helena'],'margarita':['Marga','Margarida'],'cristina':['Cris'],'patricia':['Patri'],'susana':['Susanna','Susi'],'beatriz':['Bea','Beatriu'],'manuela':['Manoli','Manola'],'antonia':['Toñi','Antònia'],'soledad':['Sole'],'esperanza':['Espe'],'milagros':['Mila'],'nuria':['Núria'],'monica':['Mònica'],'eva':['Eva María'],'laura':['Lara'],'silvia':['Sílvia'],'rosa':['Rosi'],'gloria':['Glòria'],'raquel':['Raquel'],'marta':['Martha'],'sofia':['Sofía'],
+ 'jose maria':['Chema','Txema','Josemaría'],'jose manuel':['Josema','José M.'],'jose luis':['Joselu','Josep Lluís'],'jose antonio':['Josean','Josep Antoni'],'jose ignacio':['Nacho','Iñaki','Joseba Iñaki'],'jose miguel':['Josemi'],'francisco javier':['Javier','Javi','Fran','Francesc Xavier'],'francisco jose':['Fran','Paco'],'juan jose':['Juanjo','Joan Josep'],'juan carlos':['Juancar','Joan Carles'],'juan manuel':['Juanma'],'juan antonio':['Joan Antoni'],'juan luis':['Joan Lluís'],'juan ignacio':['Juan Nacho','Joan Ignasi'],'miguel angel':['Miquel Àngel','Mikel'],'jesus maria':['Txusma'],'luis miguel':['Luismi'],'maria teresa':['Maite','Mayte','Teresa'],'maria isabel':['Maribel','Isabel'],'maria luisa':['Marisa','Luisa'],'maria jose':['Marijose','Majo','Pepa'],'maria angeles':['Marian','Ángeles','M. Àngels'],'maria del carmen':['Mari Carmen','Mamen','Maica','Carmen'],'maria carmen':['Mari Carmen','Mamen','Carmen'],'maria dolores':['Lola','Mariló','Dolores'],'maria del pilar':['Pilar','Maripili'],'maria pilar':['Pilar','Maripili'],'maria mercedes':['Merche','Mercedes'],'maria jesus':['Chus','Machús'],'maria concepcion':['Concha','Conchi'],'maria victoria':['Mariví','Maravi'],'maria elena':['Malena','Marilena'],'maria rosa':['Marirosa'],'maria cristina':['Cristina'],'maria soledad':['Marisol'],'maria nieves':['Marinieves','Nieves'],'ana maria':['Anabel','Anna Maria'],'ana isabel':['Anabel','Anabel']
+};
+const SPELLINGS=[['Jiménez','Giménez','Ximénez'],['Vázquez','Vásquez','Bázquez'],['Ibáñez','Ybáñez'],['González','Gonzales','Gonçalves'],['Rodríguez','Rodrigues'],['Fernández','Fernandes'],['Martínez','Martines','Martínes'],['López','Lopes'],['Gómez','Gomes'],['Pérez','Peres'],['Sánchez','Sanches','Sanchis'],['Méndez','Mendes'],['Nuñez','Núñez','Nunes'],['Estévez','Esteves','Estebes'],['Echevarría','Echeverría','Etxebarria','Etxeberria'],['Aguirre','Agirre'],['Rivera','Ribera'],['Rivas','Ribas'],['Chaves','Chávez'],['Quesada','Quezada'],['Garay','Garai'],['Izquierdo','Yzquierdo'],['Benítez','Venítez'],['Bermúdez','Vermúdez'],['Valverde','Balverde'],['Velasco','Belasco'],['Blázquez','Blásquez','Vlázquez'],['Velázquez','Velásquez'],['Hidalgo','Idalgo'],['Zabala','Zavala'],['Ochoa','Otxoa'],['Chacón','Txakon'],['Guerra','Gerra'],['Vidal','Bidal'],['Barrera','Varrera'],['Barela','Varela'],['Saavedra','Sabedra'],['Cabezas','Cavezas'],['Pujol','Puyol'],['Ferrer','Ferré'],['Soler','Solé'],['Vila','Villa'],['Yáñez','Yánez'],['Báez','Váez'],['Sáez','Sáenz','Sáiz'],['Díaz','Díez'],['Gutiérrez','Gutierres'],['Domínguez','Domingues'],['Álvarez','Álvares'],['Suárez','Suares'],['Muñoz','Muños']];
+const COMMON_SURNAMES=new Set('garcia rodriguez gonzalez fernandez lopez martinez sanchez perez gomez martin jimenez hernandez ruiz diaz moreno munoz alvarez romero gutierrez alonso torres navarro dominguez ramos vazquez ramirez gil serrano morales molina blanco suarez castro ortega delgado ortiz marin rubio nunez medina sanz castillo iglesias cortes garrido santos guerrero lozano cano cruz mendez flores prieto herrera pena leon marquez cabrera gallego calvo vidal campos reyes vega fuentes carrasco diez aguilar caballero nieto santana vargas pascual gimenez herrero montero hidalgo lorenzo santiago benitez duran ibanez arias mora ferrer carmona vicente rojas soto crespo roman pastor velasco parra saez moya bravo rivera gallardo soler'.split(' '));
+const PRESS_NATIONAL=['elpais.com','elmundo.es','abc.es','lavanguardia.com','elconfidencial.com','eldiario.es','20minutos.es','larazon.es','elespanol.com','europapress.es','efe.com','publico.es','okdiario.com','rtve.es','elperiodico.com','infobae.com'];
+// Los volcados administrativos suelen venir sin tildes: se restauran para no perder las páginas que sí las llevan.
+const ACCENTED=Object.fromEntries('García López Rodríguez González Fernández Martínez Sánchez Pérez Gómez Martín Jiménez Giménez Hernández Díaz Álvarez Gutiérrez Domínguez Vázquez Ramírez Suárez Marín Núñez Muñoz Cortés Peña León Márquez Díez Benítez Durán Ibáñez Román Sáez Méndez Velázquez Blázquez Bermúdez Estévez Yáñez Báez Galán Millán Roldán Beltrán Guillén Rincón Calderón Alarcón Simón Pavón Chacón Rondón Cañete Ibarra Solís Avilés Valdés Cortázar Echevarría Echeverría Goñi Ordóñez Ordoñez Gálvez Cáceres Córdoba Sáinz Sáenz Sáiz Bañón Garzón Garrigós Lázaro Mejía Macías Farías Frías Ríos Aragón Águila Ávila Íñiguez Meléndez Menéndez Peláez Peñalver Quiñones Rosón Tomás Barragán Bolaños Castañeda Castaño Nuño Patiño Zúñiga Zuñiga José María Jesús Ángel Ángela Ángeles Andrés Joaquín Ramón Martín Víctor Óscar Iván Adrián Rubén Raúl Sebastián Nicolás Tomás Agustín Germán Hernán Julián Fermín Valentín Benjamín Darío Matías Moisés Álvaro Héctor César Mónica Verónica Sofía Lucía Rocío Belén Begoña Inés Asunción Concepción Encarnación Consolación Trinidad Mª Nuria Míriam Bárbara Débora Estefanía Noemí Inmaculada Fátima África Ángelina Félix Aarón Abrahán Saúl Zoé Raúl Íñigo Iñaki Iñigo Fabián Damián Cristóbal Efrén Elías Isaías Zacarías Ascensión Purificación Visitación Jerónimo Hipólito Maximiliano Plácido'.split(' ').map(w=>[stripAccents(w).toLowerCase(),w]).reverse());
+const restoreAccents=v=>v.split(' ').map(w=>w===stripAccents(w)&&Object.hasOwn(ACCENTED,w.toLowerCase())?ACCENTED[w.toLowerCase()]:w).join(' ');
+const PARTICLE=/^(?:de|del|la|las|los|da|das|do|dos|di|van|von|der|el|y|i|e|san|santa)$/i;
+const MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
-  add('social','high','Todas las redes principales',`${q} (site:linkedin.com/in OR site:facebook.com OR site:instagram.com OR site:x.com OR site:tiktok.com)`,'Localiza perfiles indexados en las principales redes.');
-  add('social','high','LinkedIn',`site:linkedin.com/in ${q}${loc?' '+loc:''}`,'Perfiles profesionales; evita resultados de páginas de empresa.');
-  add('social','medium','Facebook',`site:facebook.com ${q}${loc?' '+loc:''}`,'Perfiles, páginas y menciones públicas.');
-  add('social','medium','Instagram',`site:instagram.com ${q}`,'Perfiles y publicaciones indexadas.');
-  add('social','medium','X / Twitter',`(site:x.com OR site:twitter.com) ${q}`,'Perfiles y menciones públicas.');
-  add('social','medium','TikTok',`site:tiktok.com ${q}`,'Perfiles y vídeos indexados.');
-  add('social','medium','YouTube',`site:youtube.com ${q}`,'Canales, vídeos, descripciones y menciones.');
-
-  add('professional','high','Empresa o actividad',[q,job].filter(Boolean).join(' '),'Relación profesional o societaria conocida.');
-  add('professional','medium','Currículum y trayectoria',`${q} (curriculum OR currículo OR CV OR experiencia OR trayectoria)`,'Currículos y biografías profesionales.');
-  add('professional','medium','Universidades y centros',`${q} (universidad OR facultad OR instituto OR campus OR investigador)`,'Docencia, alumnado, publicaciones y directorios académicos.');
-  add('professional','medium','Congresos y asociaciones',`${q} (congreso OR ponente OR asociación OR colegiado OR jornada)`,'Participación profesional o asociativa.');
-
-  add('official','high','Fuentes oficiales agrupadas',`${q} (site:boe.es OR site:contrataciondelestado.es OR site:administracion.gob.es OR site:poderjudicial.es)`,'Primera pasada por publicaciones administrativas y judiciales públicas.');
-  add('official','high','BOE',`site:boe.es ${q}`,'Resoluciones, anuncios y publicaciones oficiales.');
-  add('official','high','BORME',`site:boe.es/borme ${q}`,'Nombramientos, ceses y actos societarios.');
-  add('official','high','Contratación pública',`site:contrataciondelestado.es ${q}`,'Licitaciones, adjudicaciones y documentos públicos.');
-  add('official','medium','Poder Judicial / CENDOJ',`site:poderjudicial.es ${q}`,'Resoluciones y comunicaciones públicas indexadas.');
-  add('official','medium','Transparencia y subvenciones',`${q} (subvención OR adjudicación OR transparencia OR beneficiario)`,'Ayudas, resoluciones y portales de transparencia.');
-  add('official','exploratory','Boletines territoriales',`${q} (boletín OR diario oficial OR BOP OR DOG OR DOGC OR BOJA OR BOCM)`,'Publicaciones autonómicas y provinciales indexadas.');
-
-  add('documents','high','Documentos PDF',`${q} filetype:pdf`,'Documentos PDF que mencionan literalmente la identidad.');
-  add('documents','medium','Documentos ofimáticos',`${q} (filetype:doc OR filetype:docx OR filetype:xls OR filetype:xlsx)`,'Listados, actas y documentos ofimáticos.');
-  add('documents','medium','Actas y resoluciones',`${q} (intitle:acta OR intitle:resolución OR intitle:listado)`,'Documentación formal y listados publicados.');
-  add('documents','high','Prensa y hemeroteca',`${q}${loc?' '+loc:''} (noticia OR entrevista OR comunicado OR hemeroteca)`,'Menciones periodísticas y comunicados.');
-  add('documents','medium','Entrevistas y publicaciones',`${q} (entrevista OR autor OR publicación OR conferencia)`,'Contenido atribuido o biográfico.');
-  add('documents','exploratory','Directorios y archivos',`${q} (inurl:uploads OR inurl:documents OR inurl:archivos OR inurl:directorio)`,'Documentos alojados en rutas habituales.');
-
-  add('images','high','Imagen por nombre',q,'Búsqueda textual de imágenes; no es búsqueda inversa ni reconocimiento facial.','images');
-  add('images','high','Imagen con ubicación',[q,loc].filter(Boolean).join(' '),'Fotografías contextualizadas geográficamente.','images');
-  add('images','medium','Imagen con actividad',[q,job].filter(Boolean).join(' '),'Fotografías vinculadas a empleo, eventos o actividad.','images');
-
-  add('technical','medium','GitHub',`site:github.com ${q}`,'Perfiles, commits y menciones técnicas.');
-  add('technical','exploratory','Foros y comunidades',`${q} (foro OR usuario OR perfil OR member OR author)`,'Actividad indexada en comunidades y plataformas.');
- }
- aliases.forEach((alias,index)=>{
-  const aq=quote(alias);if(!aq)return;
-  add('technical',index<3?'high':'medium',`Alias: ${alias}`,aq,'Búsqueda literal de una variante nominal o alias.');
-  add('social',index<3?'high':'medium',`Alias en redes: ${alias}`,`${aq} (site:instagram.com OR site:x.com OR site:tiktok.com OR site:facebook.com OR site:github.com)`,'Reutilización del alias en redes y plataformas.');
- });
- if(doc){
-  const spanish=['dni','nie'].includes(s.docType),numeric=spanish?s.documentId.slice(0,-1):s.documentId;
-  add('identity','high','Documento exacto',doc,'Apariciones literales del identificador completo.');
-  add('identity','high','Documento y nombre',[doc,q].filter(Boolean).join(' '),'Coincidencia cruzada entre documento e identidad nominal.');
-  add('identity','high','Documento en PDF',`${doc} filetype:pdf`,'Documentos públicos indexados que contienen el identificador.');
-  add('identity','high','Documento en fuentes oficiales',`${doc} (site:boe.es OR site:contrataciondelestado.es OR site:administracion.gob.es)`,'Apariciones en fuentes administrativas públicas.');
-  if(spanish)add('identity','exploratory','Documento sin letra',quote(numeric),'Puede coincidir con otros identificadores; requiere contraste. En NIE se conserva el prefijo X/Y/Z.');
-  add('identity','medium','Documento con etiqueta',`(${doc} OR ${quote(numeric)}) (documento OR identificación)`,'Busca el identificador acompañado de su contexto documental.');
- }
- if(q && s.firstName && s.surname1){
-  const blocks=[quote(s.firstName),quote(s.surname1),quote(s.surname2)].filter(Boolean).join(' ');
-  add('general','high','Nombre y apellidos en bloques',blocks,'Mantiene cada bloque, permitiendo otros términos o distinto orden entre ellos. Útil para nombres compuestos.');
-  const short=quote(clean(s.firstName+' '+s.surname1));
-  if(s.surname2)add('general','exploratory','Nombre y primer apellido',short,'Amplía cobertura cuando se omite el segundo apellido; más riesgo de homónimos.');
-  if(s.location){const places=unique(s.location.split(/[,;]/));if(places.length>1)add('general','medium','Localidades alternativas',`${q} (${places.map(quote).join(' OR ')})`,'Prueba cada localidad por separado, sin exigir la frase completa.');}
-  if(s.occupation)add('general','medium','Actividad en ambos órdenes',`(${q} OR ${quote(inverted)}) ${job}`,'Contrasta el contexto profesional con las dos formas del nombre.');
-  for(const [title,domain] of [['DOG · Galicia','xunta.gal/dog'],['BOP A Coruña','bop.dacoruna.gal'],['BOP Lugo','deputacionlugo.gal'],['BOE · ambos órdenes','boe.es'],['BORME · ambos órdenes','boe.es/borme']])add('official','medium',title,`site:${domain} (${q} OR ${quote(inverted)})`,'Consulta documentos indexados; la ausencia de resultados no descarta una publicación.');
-  for(const [title,domain] of [['LinkedIn','linkedin.com/in'],['Facebook','facebook.com'],['Instagram','instagram.com']])add('social','exploratory',title+' · nombre por bloques',`site:${domain} ${blocks}`,'Alternativa al nombre completo literal; comprobar atributos independientes.');
-  add('professional','medium','ORCID',`site:orcid.org ${blocks}`,'Autores y perfiles académicos públicos indexados.');
-  add('professional','medium','Dialnet',`site:dialnet.unirioja.es ${blocks}`,'Autoría, publicaciones y afiliación académica.');
-  add('social','exploratory','Telegram público',`site:t.me ${q}`,'Menciones públicas indexadas, sin enumeración de cuentas.');
-  for(const ext of ['pdf','docx','xlsx'])add('documents','medium','Archivo '+ext.toUpperCase()+' · ambos órdenes',`(${q} OR ${quote(inverted)}) filetype:${ext}`,'Separar formatos facilita revisar la cobertura.');
- }
- if(doc && ['dni','nie'].includes(s.docType) && /^[XYZ0-9][0-9]{7}[A-Z]$/.test(s.documentId)){
-  const body=s.documentId.slice(0,-1),letter=s.documentId.slice(-1);
-  for(const v of [body+'-'+letter,body+' '+letter,...(s.docType==='dni'?[body.slice(0,2)+'.'+body.slice(2,5)+'.'+body.slice(5)+'-'+letter]:[])])add('identity','medium','Documento con separadores',quote(v),'Variante de presentación; el buscador puede normalizar puntuación.');
-  if(q)add('identity','high','Documento sin control + nombre',`${quote(body)} ${q}`,'Cruce nominal para reducir falsos positivos de la variante sin letra.');
- }
- for(const item of state.customQueries||[])add(item.category,item.priority,item.title,item.query,item.desc,item.kind);
- return arr.sort((a,b)=>['high','medium','exploratory'].indexOf(a.priority)-['high','medium','exploratory'].indexOf(b.priority));
+/* ===== Normalización y variantes nominales ===== */
+const fold=v=>stripAccents(v).toLowerCase().replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
+const bare=v=>clean(String(v||'').replace(/["“”«»(),;:]/g,' '));
+const titleCase=v=>clean(v).toLowerCase().split(' ').map((w,i)=>i&&PARTICLE.test(w)&&!/^(san|santa)$/i.test(w)?w:w.replace(/(^|[-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())).join(' ');
+const splitList=v=>unique(String(v||'').split(/[,;/|\n]/).map(bare));
+// Los buscadores ignoran mayúsculas y puntuación: se elimina lo que solo difiere en eso para no gastar palabras.
+function dedupe(list,skip=[]){const key=v=>clean(v).toLowerCase().replace(/[.,;:\-–/]+/g,' ').replace(/\s+/g,' ').trim(),seen=new Set(skip.map(key));return list.map(clean).filter(v=>{const k=key(v);if(!k||seen.has(k))return false;seen.add(k);return true})}
+const both=(given,surnames)=>given&&surnames?[`${given} ${surnames}`,`${surnames} ${given}`]:[];
+function nameModel(){
+ const s=state.subject,given=restoreAccents(bare(s.firstName)),s1=restoreAccents(bare(s.surname1)),s2=restoreAccents(bare(s.surname2)),valid=Boolean(given&&s1),empty={valid:false,strict:[],accent:[],abbr:[],equiv:[],equivShort:[],partial:[],short:[],particle:[],spell:[],swap:[],given,s1,s2};
+ if(!valid)return empty;
+ const sur=clean(s1+' '+s2),tokens=given.split(' '),first=tokens[0],gKey=fold(given),strict=both(given,sur),accent=dedupe(strict.map(stripAccents),strict);
+ const abbr=[],initials=tokens.filter(t=>!PARTICLE.test(t)).map(t=>t[0].toUpperCase());
+ if(tokens.length>1){
+  const rest=tokens.slice(1).join(' '),short={maria:['Mª','M'],francisco:['Fco'],jose:['J'],juan:['J'],antonio:['A'],jesus:['J'],luis:['L']}[fold(first)]||[];
+  for(const a of short)abbr.push(...both(`${a} ${rest}`,sur));
+  const noArt=clean(rest.replace(/^(?:del|de la|de los|de)\s+/i,''));if(noArt!==rest)abbr.push(...both(`${first} ${noArt}`,sur),...(short.length?both(`${short[0]} ${noArt}`,sur):[]));
+  abbr.push(...both(`${first} ${rest.split(' ').pop()[0].toUpperCase()}`,sur));
+ }else if(fold(first)==='francisco')abbr.push(...both('Fco',sur));
+ abbr.push(...both(initials.join(' '),sur));
+ const eq=(EQUIV[gKey]||[]).filter(e=>fold(e)!==gKey),equiv=eq.map(e=>`${e} ${sur}`),equivShort=s2?eq.map(e=>`${e} ${s1}`):[];
+ const partial=tokens.length>1?unique([first,PARTICLE.test(tokens[1])?'':tokens[tokens.length-1]]).flatMap(g=>both(g,sur)):[];
+ const short=s2?[...both(given,s1),...both(stripAccents(given),stripAccents(s1))]:[],particle=[];
+ const pm=s1.match(/^((?:(?:de|del|la|las|los|da|do|dos)\s+)+)(.+)$/i);if(pm)particle.push(`${clean(pm[2]+' '+s2)} ${given} ${clean(pm[1])}`,`${given} ${clean(pm[2]+' '+s2)}`);
+ if(s2)particle.push(`${given} ${s1} y ${s2}`,`${given} ${s1} i ${s2}`);
+ const alt=v=>(SPELLINGS.find(g=>g.some(x=>fold(x)===fold(v)))||[]).filter(x=>fold(x)!==fold(v)),spell=[];
+ for(const a of alt(s1))spell.push(...both(given,clean(a+' '+s2)));
+ for(const a of s2?alt(s2):[])spell.push(...both(given,`${s1} ${a}`));
+ if(/ñ/i.test(sur))spell.push(...both(given,sur.replace(/ñ/g,'ny').replace(/Ñ/g,'NY')));
+ const swap=s2?both(given,`${s2} ${s1}`):[];
+ const base=[...strict,...accent];
+ return {valid,given,s1,s2,sur,strict,accent,abbr:dedupe(abbr,base),equiv:dedupe(equiv,base),equivShort:dedupe(equivShort,base),partial:dedupe(partial,base),short:dedupe(short,base),particle:dedupe(particle,base),spell:dedupe(spell,base),swap:dedupe(swap,base)};
 }
-function prepare(){syncFromForm();const validName=Boolean(state.subject.firstName&&state.subject.surname1),validDoc=validateSpanishId(state.subject.documentId,state.subject.docType);if(!validName&&!validDoc.ok&&!clean(state.subject.aliases)){toast('Introduce nombre y apellido, un alias o un documento válido');updateValidation();return}state.mode=validName?'name':'document';if(!state.caseInfo.id){state.caseInfo.id=`RP-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;$('#caseId').value=state.caseInfo.id}state.queries=queryTemplates();state.activeCategory='all';saveLocal();renderAll();setView('searchView');toast(`${state.queries.length} búsquedas preparadas`)}
-function updateValidation(){syncFromForm();const chip=$('#validationChip'),nameOk=Boolean(state.subject.firstName&&state.subject.surname1),docResult=validateSpanishId(state.subject.documentId,state.subject.docType),hasDoc=Boolean(state.subject.documentId);let ok=nameOk||docResult.ok||Boolean(state.subject.aliases),msg='Falta un identificador suficiente';if(nameOk&&docResult.ok)msg='Nombre y documento utilizables';else if(nameOk)msg=hasDoc?'Nombre utilizable · '+docResult.msg:'Nombre utilizable';else if(docResult.ok)msg=docResult.msg;else if(hasDoc)msg=docResult.msg;else if(state.subject.aliases)msg='Alias utilizable · identidad pendiente';chip.textContent=msg;chip.className='chip '+(ok?'good':'red');renderNameVariants()}
-['#firstName','#surname1','#surname2','#aliases','#documentId','#docType'].forEach(s=>$(s).addEventListener('input',updateValidation));
-function renderNameVariants(){const variants=nameForms();$('#nameVariants').innerHTML=variants.length?variants.map(v=>`<span class="variant-chip">${esc(v)}</span>`).join(''):'<span class="hint">Introduce una identidad para generar variantes de búsqueda.</span>'}
+function nameForms(){const m=nameModel();return dedupe([...(m.valid?[...m.strict,...m.accent,...m.abbr,...m.particle,...m.equiv,...m.short,...m.partial,...m.spell,...m.swap]:[]),...splitList(state.subject.aliases)])}
+function homonymRisk(){
+ const m=nameModel();if(!m.valid)return null;const c1=COMMON_SURNAMES.has(fold(m.s1)),c2=m.s2&&COMMON_SURNAMES.has(fold(m.s2)),ctx=contextTerms().any.length||state.subject.documentId;
+ const level=!m.s2?(c1?'high':'medium'):c1&&c2?'high':c1||c2?'medium':'low';
+ const why=!m.s2?'falta el segundo apellido':c1&&c2?'los dos apellidos son muy frecuentes en España':c1||c2?'uno de los apellidos es muy frecuente en España':'combinación de apellidos poco frecuente';
+ return {level,text:`Riesgo de homónimos ${({high:'alto',medium:'medio',low:'bajo'})[level]}: ${why}.${level!=='low'&&!ctx?' Añade localidad, actividad, nacimiento o documento para acotar.':''}`};
+}
+/* ===== Contexto, documento, contacto ===== */
+function birthForms(v){
+ const t=clean(v);if(!t)return {full:[],year:''};
+ let d,m,y,x;if((x=t.match(/^(\d{1,2})[/.\- ](\d{1,2})[/.\- ](\d{4})$/)))[,d,m,y]=x;else if((x=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)))[,y,m,d]=x;else if((x=t.match(/^(\d{1,2}) de ([a-záéíóú]+) de[l]? (\d{4})$/i))){d=x[1];m=MONTHS.indexOf(fold(x[2]))+1;y=x[3]}
+ if(y&&+m>=1&&+m<=12&&+d>=1&&+d<=31){const dd=String(+d).padStart(2,'0'),mm=String(+m).padStart(2,'0');return {full:dedupe([`${dd}/${mm}/${y}`,`${+d}/${+m}/${y}`,`${+d} de ${MONTHS[m-1]} de ${y}`]),year:String(y)}}
+ const year=(t.match(/\b(?:19|20)\d{2}\b/)||[''])[0];return {full:[],year};
+}
+function contextTerms(){
+ const s=state.subject,noSpain=v=>!/^(espana|spain|estado espanol|espanola|espanol)$/.test(fold(v));
+ const loc=splitList(s.location).filter(noSpain).slice(0,4),born=splitList(s.birthPlace).filter(noSpain).slice(0,3),job=splitList(s.occupation).slice(0,4),country=splitList(s.country).filter(noSpain).slice(0,2),birth=birthForms(s.birth);
+ return {loc,born,job,country,birth,any:dedupe([...loc,...job,...born,...(birth.full.length?[birth.full[0]]:[]),...(birth.year?[birth.year]:[]),...country]).slice(0,8)};
+}
+function docInfo(){
+ const s=state.subject,id=s.documentId;if(!id)return null;const spanish=['dni','nie'].includes(s.docType),wellFormed=spanish&&/^[XYZ\d]\d{7}[A-Z]$/.test(id);
+ const forms=[id];let body='';
+ if(wellFormed){body=id.slice(0,-1);const letter=id.slice(-1);forms.push(`${body}-${letter}`);if(s.docType==='dni'){const dotted=`${body.slice(0,2)}.${body.slice(2,5)}.${body.slice(5)}`;forms.push(`${dotted}-${letter}`,dotted);if(body[0]==='0')forms.push(id.replace(/^0+/,''))}else forms.push(`${body[0]}-${body.slice(1)}-${letter}`)}
+ // Orientación AEPD 4/3/2019 (DA 7.ª LOPDGDD): cifras 4.ª a 7.ª, o las cuatro últimas si hay menos de siete.
+ const digits=id.replace(/\D/g,''),masked=digits.length>=7?digits.slice(3,7):digits.length>=4?digits.slice(-4):'';
+ return {id,forms,body,masked,wellFormed};
+}
+function phoneForms(v){let d=String(v||'').replace(/[^\d+]/g,'').replace(/^(\+34|0034)/,'');if(d.replace(/\D/g,'').length<7)return[];if(/^\d{9}$/.test(d))return [d,`${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6)}`,`${d.slice(0,3)} ${d.slice(3,5)} ${d.slice(5,7)} ${d.slice(7)}`,`34${d}`];return [d]}
+function territoryOf(){
+ const s=state.subject,find=v=>{for(const [ccaa,t] of Object.entries(TERRITORIES)){if(ccaa===v)return {ccaa,prov:''};if(Object.hasOwn(t.prov,v))return {ccaa,prov:v}}return null};
+ if(s.territory==='es')return null;if(s.territory&&s.territory!=='auto'){const [kind,...r]=s.territory.split(':');return kind==='c'?{ccaa:r.join(':'),prov:''}:find(r.join(':'))}
+ for(const src of [s.location,s.birthPlace]){const text=` ${fold(src)} `;if(!text.trim())continue;
+  for(const [ccaa,t] of Object.entries(TERRITORIES))for(const p of Object.keys(t.prov))if(text.includes(` ${fold(p)} `))return {ccaa,prov:p};
+  for(const [a,target] of Object.entries(PLACE_ALIASES))if(text.includes(` ${a} `))return find(target);
+  for(const ccaa of Object.keys(TERRITORIES))if(text.includes(` ${fold(ccaa)} `))return {ccaa,prov:''};}
+ return null;
+}
+function handleGuesses(m){const g=fold(m.given).split(' '),a=fold(m.s1).replace(/ /g,''),b=fold(m.s2).replace(/ /g,''),f=g.filter(x=>!PARTICLE.test(x)),n=f.join(''),i=f[0][0];return unique([n+a+b,`${f[0]}.${a}`,`${f[0]}_${a}`,b?i+a+b:'',b?`${n}${a}${b[0]}`:'',a+b+n]).filter(x=>x.length>=7).slice(0,6)}
+
+/* ===== Compilador por buscador ===== */
+// Límites medidos por terceros (nov. 2026). OR no computa como palabra. Bing documenta que prima los 10 primeros términos.
+const ENGINES={google:{name:'Google',words:32,chars:2000,note:'Referencia: admite todos los operadores usados aquí.'},bing:{name:'Bing',words:60,chars:1700,note:'Bing da más peso a los 10 primeros términos: si faltan resultados, repite la consulta en Google o Brave.'},ddg:{name:'DuckDuckGo',words:22,chars:480,note:'DuckDuckGo falla con grupos OR largos: aquí solo se envían los dos órdenes básicos. Un «sin resultados» no es concluyente; contrástalo en Google o Brave.'},brave:{name:'Brave',words:20,chars:390,note:'Admite grupos OR y varios sitios, con límite corto: habrá más partes.'},yandex:{name:'Yandex',words:38,chars:390,note:'Útil para imágenes y webs extranjeras; cobertura menor en España.'}};
+const OP=/^-?(?:site|filetype|intitle|inurl|mime|title|date|near):/i;
+function wordCount(text){return String(text).replace(/[()"|]/g,' ').split(/\s+/).filter(t=>t&&t!=='OR').reduce((n,t)=>n+(OP.test(t)&&/^-?(site|filetype|mime|date|near)/i.test(t)?1:t.replace(OP,'').split(/[.,\-–/]+/).filter(Boolean).length||1),0)}
+const orGroup=list=>list.length>1?`(${list.join(' OR ')})`:list[0]||'';
+const orTerms=list=>orGroup(list.map(quote));
+function translate(text,engine){
+ if(engine==='yandex')return text.replace(/ OR /g,' | ').replace(/\bfiletype:/g,'mime:').replace(/\bintitle:/g,'title:').replace(/ AROUND\((\d+)\) /g,' ');
+ if(engine==='bing')return text.replace(/ AROUND\((\d+)\) /g,' near:$1 ').replace(/\binurl:([\w-]+)/g,(m,v)=>`"${v.replace(/-/g,' ')}"`);
+ if(engine!=='google')return text.replace(/ AROUND\((\d+)\) /g,' ');
+ return text;
+}
+function compile(q,engine){
+ if(q.raw)return [translate(q.raw,engine)];
+ const L=ENGINES[engine],excl=q.kind==='portal'?[]:splitList(state.subject.exclude).slice(0,5).map(v=>'-'+quote(v)),tail=[...(q.extra||[]),...excl].join(' '),names=(engine==='ddg'?(q.names||[]).slice(0,2):q.names||[]).map(n=>q.wrap?q.wrap+(q.slug?n:quote(n)):quote(n));
+ const build=limit=>{
+  const budget=Math.max(4,limit-wordCount(tail)),pack=(items,b)=>{const out=[];let cur=[],w=0;for(const it of items){const c=wordCount(it);if(cur.length&&w+c>b){out.push(cur);cur=[];w=0}cur.push(it);w+=c}if(cur.length)out.push(cur);return out};
+  const sites=(q.sites||[]).map(s=>'site:'+s);let nameChunks;
+  if(!names.length)nameChunks=[[]];
+  else if(!sites.length){nameChunks=pack(names,budget);if(q.extra?.length&&q.essential&&state.prefs.coverage!=='wide'){let n=0,k=0;while(k<nameChunks.length&&n<q.essential)n+=nameChunks[k++].length;nameChunks=nameChunks.slice(0,k)}}
+  else{const nb=Math.max(Math.floor(budget*.5),budget-sites.length),head=pack(names,nb)[0];nameChunks=head.length>=Math.min(2,names.length)?[head]:pack(names.slice(0,2),Math.floor(budget*.7))}
+  const out=[];for(const nc of nameChunks){const room=Math.max(1,budget-nc.reduce((n,x)=>n+wordCount(x),0)),sc=sites.length?pack(sites,room):[[]];for(const s of sc)out.push([orGroup(nc),...(q.extra||[]),orGroup(s),...excl].filter(Boolean).join(' '))}
+  return out.map(t=>translate(t,engine));
+ };
+ let limit=L.words,parts=build(limit);while(limit>8&&parts.some(p=>p.length>L.chars))parts=build(limit-=2);
+ return unique(parts);
+}
+/* ===== Plantillas ===== */
+function identityKey(){const s=state.subject;return queryHash([s.firstName,s.surname1,s.surname2,s.documentId,s.aliases].map(fold).join('|'))}
+function queryTemplates(){
+ const s=state.subject,m=nameModel(),ctx=contextTerms(),doc=docInfo(),risk=homonymRisk(),terr=territoryOf(),aliases=splitList(s.aliases).slice(0,8),cov=state.prefs.coverage;
+ const arr=[],seen=new Set();let core0=null,adm0=null;
+ const add=(category,priority,title,spec,desc,kind='web')=>{
+  const q={category,priority,title,desc,kind,names:dedupe(spec.names||[]),extra:(spec.extra||[]).filter(Boolean),sites:spec.sites||[],wrap:spec.wrap||'',slug:spec.slug||false,url:spec.url||'',copy:spec.copy||'',essential:spec.names===core0||spec.names===adm0?m.strict.length+m.accent.length:0};
+  if(!q.names.length&&!q.extra.length&&!q.url)return;const key=[kind,q.wrap,q.names.join('^'),q.extra.join(' '),q.sites.join(' '),q.url].join('|');if(seen.has(key))return;seen.add(key);
+  q.id=`dork-${category}-${queryHash(key)}`;arr.push(q)};
+ if(m.valid){
+  const extraByCov=cov==='precise'?[]:cov==='wide'?[...m.abbr,...m.particle.slice(0,2),...m.equiv,...m.spell]:m.abbr.slice(0,2);
+  const core=[...m.strict,...m.accent,...extraByCov];                         // habitual + administrativo en el mismo dork
+  const adm=[...both(m.given,m.sur).reverse(),...m.accent.slice().reverse(),...extraByCov]; // boletines: apellidos primero
+  core0=core;adm0=adm;const shortOk=risk.level!=='high';
+  const social=m.s2?[m.strict[0],m.short[0],m.strict[1],...m.equivShort.slice(0,cov==='wide'?4:2)]:[...m.strict,...m.equiv.slice(0,2)];
+  const any=orTerms(ctx.any);
+
+  add('general','high','Nombre completo · ambos órdenes',{names:core},'Orden habitual y administrativo en un solo dork, con y sin tildes y abreviaturas. Punto de partida.');
+  add('general','high','Nombre en el título de la página',{names:[...m.strict,...m.accent],wrap:'intitle:'},'Páginas dedicadas a la persona: fichas, perfiles, noticias y resoluciones.');
+  add('general','medium','Nombre en la dirección web',{names:m.strict.map(n=>fold(n).replace(/ñ/g,'n').replace(/ /g,'-')),wrap:'inurl:',slug:true},'Fichas cuya URL contiene el nombre en cualquiera de los dos órdenes.');
+  add('general','medium','Iniciales y abreviaturas',{names:m.abbr},'Mª, Fco., J. y otras formas de actas, listados y firmas, en ambos órdenes.');
+  add('general','medium','Hipocorísticos y formas cooficiales',{names:[...m.equiv,...(shortOk?m.equivShort:[])]},'Paco/Francesc, Pepe/Josep, Nacho/Iñaki… Forma en que suele aparecer en prensa y redes.');
+  if(m.s2)add('general',shortOk?'medium':'exploratory','Sin segundo apellido · ambos órdenes',{names:m.short,extra:shortOk?[]:[any]},shortOk?'Cubre páginas que omiten el segundo apellido.':'Apellido muy frecuente: se exige el contexto conocido para limitar homónimos.');
+  add('general','exploratory','Nombre compuesto incompleto',{names:m.partial},'Uso de solo uno de los nombres de pila, con los apellidos completos.');
+  add('general','exploratory','Partículas y conjunciones',{names:m.particle},'Partícula pospuesta («Fuente, Juan de la») y apellidos unidos con «y» o «i».');
+  add('general','exploratory','Grafías alternativas del apellido',{names:m.spell},'Erratas y variantes: Jiménez/Giménez, Vázquez/Vásquez, Echevarría/Etxebarria…');
+  add('general','exploratory','Apellidos permutados',{names:m.swap},'Error de transcripción frecuente o cambio legal del orden de los apellidos.');
+  add('general','exploratory','Nombre y apellidos próximos',{extra:[`${quote(m.given)} AROUND(4) ${quote(m.sur)}`]},'Tablas y formularios con texto intercalado. AROUND no está documentado por Google.');
+
+  if(ctx.any.length)add('context','high','Nombre + cualquier dato conocido',{names:core,extra:[any]},'Exige al menos un dato de contexto: el filtro más rentable contra homónimos.');
+  if(m.s2&&ctx.any.length)add('context','high','Nombre corto + contexto',{names:[...m.short,...m.equivShort.slice(0,3)],extra:[any]},'Recupera menciones sin segundo apellido conservando un filtro de identidad.');
+  if(ctx.loc.length)add('context','high','Nombre + localidad',{names:core,extra:[orTerms(ctx.loc)]},'Cada lugar se busca por separado, sin exigir la frase completa.');
+  if(ctx.born.length)add('context','medium','Nombre + lugar de nacimiento',{names:core,extra:[orTerms(ctx.born)]},'Cruce con el lugar de nacimiento.');
+  if(ctx.job.length)add('context','high','Nombre + actividad o empresa',{names:core,extra:[orTerms(ctx.job)]},'Cruce con empresa, profesión o ámbito conocido.');
+  if(ctx.birth.full.length)add('context','high','Nombre + fecha de nacimiento',{names:core,extra:[orTerms(ctx.birth.full)]},'Fecha en formato numérico y en texto.');
+  if(ctx.birth.year)add('context','medium','Nombre + año de nacimiento',{names:m.strict,extra:[quote(ctx.birth.year)]},'Clasificaciones, convocatorias y biografías que solo publican el año.');
+  if(ctx.loc.length&&ctx.job.length)add('context','medium','Nombre + localidad + actividad',{names:core,extra:[orTerms(ctx.loc),orTerms(ctx.job)]},'Combinación muy restrictiva para confirmar.');
+  if(ctx.country.length)add('context','medium','Nombre + país relacionado',{names:core,extra:[orTerms(ctx.country)]},'Contexto internacional.');
+
+  add('official','high','BOE · Boletín Oficial del Estado',{names:adm,sites:['boe.es']},'Nombramientos, anuncios y resoluciones. Prioriza «apellidos nombre».');
+  add('official','high','Boletines de todas las comunidades',{names:adm,sites:Object.values(TERRITORIES).flatMap(t=>t.bol)},'Los 19 diarios oficiales autonómicos y de Ceuta y Melilla.');
+  add('official','medium','Boletines de todas las provincias',{names:adm,sites:Object.values(TERRITORIES).flatMap(t=>Object.values(t.prov).flat())},'Todos los BOP provinciales, repartidos en las partes necesarias.');
+  add('official','high','Oposiciones, bolsas y listas',{names:adm,extra:['(admitidos OR excluidos OR oposición OR bolsa OR aspirantes OR calificaciones OR baremación)']},'Listados de procesos selectivos, casi siempre en orden administrativo.');
+  add('official','high','Administración General del Estado',{names:adm,sites:['gob.es','contrataciondelestado.es','infosubvenciones.es','seg-social.es','congreso.es','senado.es']},'Ministerios, organismos, contratación y subvenciones.');
+  add('official','medium','Edictos y notificaciones',{names:adm,extra:['(edicto OR notificación OR emplazamiento OR requerimiento OR citación)']},'Anuncios administrativos y judiciales fuera del buscador del BOE.');
+  add('official','medium','Nombramientos y función pública',{names:adm,extra:['(nombramiento OR cese OR funcionario OR destino OR "toma de posesión" OR eventual)']},'Carrera administrativa y cargos.');
+  add('official','medium','Subvenciones, becas y ayudas',{names:adm,extra:['(beneficiario OR subvención OR beca OR ayuda OR concesión)']},'Resoluciones de concesión y listados.');
+  add('official','medium','Expedientes y resoluciones',{names:adm,extra:['(resolución OR expediente OR recurso OR sanción OR licencia)']},'Actos administrativos con mención nominal.');
+  add('official','medium','Ayuntamientos y plenos',{names:core,extra:['(ayuntamiento OR pleno OR concejal OR acta OR "junta de gobierno")']},'Actividad municipal, actas y decretos.');
+  add('official','exploratory','Jurisprudencia y tribunales',{names:core,sites:['poderjudicial.es','tribunalconstitucional.es','hj.tribunalconstitucional.es','vlex.es']},'CENDOJ suele anonimizar a las personas físicas: un resultado vacío no es concluyente.');
+  if(terr){const t=TERRITORIES[terr.ccaa],where=terr.prov||terr.ccaa,bops=terr.prov?t.prov[terr.prov]:Object.values(t.prov).flat();
+   add('territorial','high',`Boletines · ${where}`,{names:adm,sites:unique([...t.bol,...bops])},'Diario autonómico y boletín provincial del territorio indicado.');
+   add('territorial','high',`Prensa · ${terr.ccaa}`,{names:core,sites:t.press},'Cabeceras regionales y provinciales.');
+   add('territorial','medium',`Administración · ${terr.ccaa}`,{names:adm,sites:t.web},'Portal autonómico: educación, empleo, sanidad y transparencia.');
+   add('territorial','medium',`Documentos · ${terr.ccaa}`,{names:adm,extra:['filetype:pdf'],sites:unique([...t.web,...bops])},'PDF alojados en administraciones del territorio.');
+  }
+
+  add('business','high','BORME · Registro Mercantil',{names:adm,sites:['boe.es/borme']},'El BORME publica «APELLIDOS NOMBRE», sin coma y a menudo sin tildes.');
+  add('business','high','Directorios mercantiles',{names:adm,sites:['empresia.es','einforma.com','infocif.es','axesor.es','infoempresa.com','librebor.me','datoscif.es','iberinform.es','datocapital.com','eleconomista.es']},'Cargos y sociedades por persona. Agrupan por nombre: riesgo de mezclar homónimos.');
+  add('business','medium','Cargos en empresas',{names:core,extra:['(administrador OR apoderado OR gerente OR consejero OR socio OR fundador)']},'Vinculación societaria en cualquier web.');
+  add('business','medium','Concursos e insolvencias',{names:adm,extra:['(concurso OR acreedores OR insolvencia OR "exoneración del pasivo")']},'Procedimientos concursales publicados.');
+  add('business','exploratory','Marcas y patentes',{names:adm,sites:['oepm.es','patents.google.com','worldwide.espacenet.com','euipo.europa.eu']},'Titulares e inventores.');
+
+  add('professional','high','Currículum y trayectoria',{names:core,extra:['(currículum OR curriculum OR CV OR trayectoria OR experiencia)']},'Currículos y biografías.');
+  add('professional','medium','Universidad y titulaciones',{names:core,extra:['(universidad OR facultad OR tesis OR TFG OR TFM OR alumno OR profesor)']},'Docencia, alumnado y trabajos académicos.');
+  add('professional','medium','Producción académica',{names:core,sites:['dialnet.unirioja.es','orcid.org','scholar.google.com','researchgate.net','academia.edu','teseo.educacion.gob.es']},'Autoría y afiliación.');
+  add('professional','medium','Colegiación y directorios',{names:core,extra:['(colegiado OR "colegio oficial" OR colegiada OR directorio OR "número de colegiado")']},'Profesiones reguladas.');
+  add('professional','medium','Ponencias, cursos y asociaciones',{names:core,extra:['(ponente OR congreso OR jornada OR curso OR asociación OR "junta directiva")']},'Participación profesional o asociativa.');
+
+  add('social','high','Redes principales',{names:social,sites:['linkedin.com/in','facebook.com','instagram.com','x.com','tiktok.com','youtube.com','threads.com','bsky.app']},'Incluye nombre + primer apellido, que es lo habitual en perfiles.');
+  add('social','high','LinkedIn',{names:social,sites:['linkedin.com/in'],extra:shortOk?[]:[any]},'Perfiles personales.');
+  add('social','medium','Facebook',{names:social,sites:['facebook.com'],extra:shortOk?[]:[any]},'Perfiles, páginas y grupos públicos.');
+  add('social','medium','Instagram y Threads',{names:social,sites:['instagram.com','threads.com','threads.net']},'Perfiles y publicaciones indexadas.');
+  add('social','medium','X / Twitter y Bluesky',{names:social,sites:['x.com','twitter.com','bsky.app']},'Perfiles y menciones públicas.');
+  add('social','medium','TikTok y YouTube',{names:social,sites:['tiktok.com','youtube.com']},'Canales, vídeos y descripciones.');
+  add('social','exploratory','Telegram y Pinterest',{names:social,sites:['t.me','pinterest.es','pinterest.com']},'Contenido público indexado.');
+  add('social','exploratory','Páginas personales y portafolios',{names:social,sites:['linktr.ee','about.me','medium.com','wordpress.com','blogspot.com','behance.net','domestika.org','github.com']},'Perfiles que suelen enlazar otras cuentas.');
+  add('social','exploratory','Foros y comunidades',{names:m.strict,sites:['forocoches.com','reddit.com','burbuja.info','meneame.net','quora.com','rankia.com']},'Menciones en comunidades.');
+  add('social','exploratory','Usuarios probables',{names:handleGuesses(m)},'Hipótesis de nombre de usuario derivadas del nombre. Nunca acreditan identidad por sí solas.');
+
+  add('press','high','Prensa nacional',{names:core,sites:PRESS_NATIONAL},'Cabeceras generalistas y agencias.');
+  add('press','high','Pestaña de noticias',{names:[...m.strict,...m.accent]},'Pestaña de noticias del buscador elegido.','news');
+  add('press','medium','Sucesos y tribunales',{names:core,extra:['(detenido OR investigado OR juicio OR condena OR sentencia OR denuncia)']},'Cobertura informativa. Comprobar siempre el desenlace del procedimiento.');
+  add('press','medium','Entrevistas y opinión',{names:core,extra:['(entrevista OR declaraciones OR opinión OR tribuna OR portavoz)']},'Contenido atribuido.');
+  add('press','exploratory','Hemeroteca histórica',{names:core,sites:['hemeroteca.abc.es','hemeroteca.lavanguardia.com','prensahistorica.mcu.es','hemerotecadigital.bne.es']},'Archivos digitalizados; buena parte solo se consulta desde el propio portal.');
+
+  add('documents','high','PDF · ambos órdenes',{names:adm,extra:['filetype:pdf']},'Actas, listados y resoluciones.');
+  add('documents','high','Hojas de cálculo y documentos',{names:adm,extra:['(filetype:xls OR filetype:xlsx OR filetype:csv OR filetype:doc OR filetype:docx OR filetype:ods OR filetype:odt)']},'Ofimática con mención nominal.');
+  add('documents','medium','Listados y relaciones en PDF',{names:adm,extra:['(listado OR relación OR anexo OR acta OR convocatoria)','filetype:pdf']},'Relaciones nominales.');
+  add('documents','medium','Repositorios de documentos',{names:core,sites:['scribd.com','issuu.com','calameo.com','slideshare.net','docplayer.es','yumpu.com','studocu.com','docs.google.com']},'Documentos publicados en plataformas.');
+  add('documents','exploratory','Rutas de archivos',{names:adm,extra:['(inurl:uploads OR inurl:documentos OR inurl:descargas OR inurl:ficheros)']},'Documentos alojados en rutas habituales.');
+
+  add('events','medium','Competiciones y clasificaciones',{names:adm,extra:['(clasificación OR dorsal OR carrera OR federación OR torneo OR categoría)']},'Resultados deportivos; suelen incluir club, año o localidad.');
+  add('events','exploratory','Cultura, premios y concursos',{names:core,extra:['(premio OR exposición OR concurso OR certamen OR autor OR ganador)']},'Actividad cultural.');
+
+  add('images','high','Imágenes por nombre',{names:[...m.strict,...m.accent]},'Búsqueda textual; no es búsqueda inversa ni reconocimiento facial.','images');
+  if(ctx.any.length)add('images','high','Imágenes con contexto',{names:[...m.strict,...m.short.slice(0,1)],extra:[any]},'Fotografías acotadas por un dato conocido.','images');
+ }
+ if(aliases.length){
+  add('alias','high','Todos los alias',{names:aliases},'Todas las variantes aportadas en un solo dork.');
+  add('alias','high','Alias en redes',{names:aliases,sites:['instagram.com','x.com','tiktok.com','facebook.com','youtube.com','t.me','github.com','twitch.tv','reddit.com']},'Reutilización del alias en plataformas.');
+  if(m.valid)add('alias','high','Alias + nombre',{names:[...m.strict,...m.short.slice(0,1)],extra:[orTerms(aliases.slice(0,5))]},'Páginas que vinculan alias e identidad.');
+  aliases.slice(0,4).forEach(a=>{if(!/\s/.test(a))add('alias','medium',`Usuario en la URL: ${a}`,{extra:[`inurl:${a}`]},'Perfiles cuya dirección contiene el alias.')});
+ }
+ if(doc){
+  const names=m.valid?[...m.strict,...m.accent]:[];
+  add('identity','high','Documento · todos los formatos',{names:doc.forms},'Con y sin puntos, guion y letra, en un solo dork.');
+  if(m.valid&&doc.masked)add('identity','high','Nombre + cuatro cifras publicables',{names,extra:[quote(doc.masked)]},`Las publicaciones oficiales anonimizan el documento dejando cuatro cifras (criterio AEPD). Aquí: ${state.maskDocument?'••••':doc.masked}.`);
+  if(m.valid)add('identity','high','Nombre + documento',{names,extra:[orTerms(dedupe([doc.id,doc.body].filter(Boolean)))]},'Cruce de documento, con o sin letra, e identidad.');
+  add('identity','high','Documento en fuentes oficiales',{names:doc.forms.slice(0,3),sites:['boe.es','gob.es','contrataciondelestado.es','infosubvenciones.es',...(terr?[...TERRITORIES[terr.ccaa].web,...(terr.prov?TERRITORIES[terr.ccaa].prov[terr.prov]:[])]:[])]},'Administración estatal y, si consta, la del territorio.');
+  add('identity','high','Documento en archivos',{names:doc.forms.slice(0,3),extra:['(filetype:pdf OR filetype:xls OR filetype:xlsx OR filetype:csv OR filetype:doc OR filetype:docx)']},'Archivos que contienen el identificador.');
+  if(doc.body)add('identity','exploratory','Número sin letra',{names:[doc.body]},'Puede coincidir con otros números; exige contraste.');
+ }
+ const tel=phoneForms(s.phone),mail=clean(s.email).replace(/["\s]/g,'').toLowerCase();
+ if(tel.length){add('contact','high','Teléfono · todos los formatos',{names:tel},'Con y sin espacios o prefijo.');add('contact','medium','Teléfono en anuncios y avisos',{names:tel,sites:['milanuncios.com','wallapop.com','listaspam.com','tellows.es','responderono.es','facebook.com']},'Anuncios y avisos de usuarios.');if(m.valid)add('contact','high','Teléfono + nombre',{names:[...m.strict,...m.short.slice(0,1)],extra:[orTerms(tel)]},'Corrobora la vinculación.')}
+ if(/^[^@]+@[^@]+\.[^@]+$/.test(mail)){const user=mail.split('@')[0];add('contact','high','Correo exacto',{names:[mail]},'Apariciones literales.');if(m.valid)add('contact','high','Correo + nombre',{names:[...m.strict,...m.short.slice(0,1)],extra:[quote(mail)]},'Corrobora la vinculación.');if(user.length>=6)add('contact','medium','Usuario del correo',{names:[user]},'Parte local como posible alias en otras plataformas.')}
+ // Fuentes con buscador propio: la mayoría de su contenido no está indexado por Google.
+ const admName=m.valid?m.strict[1]:'',ask=admName||doc?.id||aliases[0]||'';
+ if(ask){const e=encodeURIComponent,p=(prio,title,url,copy,desc)=>add('direct',prio,title,{url,copy},desc,'portal');
+  p('high','BOE · Tablón Edictal Único','https://www.boe.es/buscar/notificaciones.php',doc?.id||admName,'Notificaciones de los últimos 3 meses. Admite NIF o nombre.');
+  p('high','BOE · Edictos judiciales (TEJU)','https://www.boe.es/buscar/edictos_judiciales.php',admName||ask,'Edictos judiciales de los últimos 4 meses.');
+  p('high','BOE · Buscador completo','https://www.boe.es/buscar/boe.php',admName||ask,'Disposiciones y anuncios desde 1960.');
+  p('high','BDNS · Subvenciones concedidas','https://www.pap.hacienda.gob.es/bdnstrans/GE/es/concesiones/consulta',admName||ask,'Personas físicas: publicación limitada al año de concesión y el siguiente.');
+  if(m.valid){const slug=fold(admName).replace(/ñ/g,'n').replace(/ /g,'-');
+   p('high','Empresia · ficha de cargos',`https://www.empresia.es/persona/${slug}/`,admName,'Cargos publicados en BORME bajo ese nombre exacto. Si no existe la ficha, usa los dorks mercantiles.');
+   p('medium','ORCID',`https://orcid.org/orcid-search/search?searchQuery=${e(m.strict[0])}`,m.strict[0],'Investigadores registrados.');
+   p('medium','Google Académico',`https://scholar.google.com/scholar?hl=es&q=${e(orTerms(m.strict))}`,m.strict[0],'Publicaciones y citas.');
+   p('medium','Dialnet','https://dialnet.unirioja.es/',m.strict[0],'Artículos, tesis y autores.');
+  }
+  p('medium','CENDOJ · Jurisprudencia','https://www.poderjudicial.es/search/indexAN.jsp',admName||ask,'Suele anonimizar a las personas físicas.');
+  p('medium','Contratación del Sector Público','https://contrataciondelestado.es/',admName||ask,'Licitaciones y adjudicatarios.');
+  p('exploratory','Subastas BOE','https://subastas.boe.es/',admName||ask,'Subastas judiciales y administrativas.');
+ }
+ const key=identityKey();
+ for(const c of state.customQueries||[])if(!c.identity||c.identity===key)arr.push({...c,names:[],extra:[],sites:[],raw:c.query,custom:true,id:c.id||`dork-${c.category}-${queryHash((c.kind||'web')+'|'+c.query)}`});
+ for(const q of arr){q.parts=q.kind==='portal'?[q.copy]:compile(q,state.prefs.engine);q.query=q.parts[0]||''}
+ const rank=['high','medium','exploratory'],lead=state.mode==='document'?['identity']:['general','context'];
+ return arr.map((q,i)=>[q,i]).sort(([a,i],[b,j])=>rank.indexOf(a.priority)-rank.indexOf(b.priority)||Number(!lead.includes(a.category))-Number(!lead.includes(b.category))||i-j).map(x=>x[0]);
+}
+/* ===== Lector de filiación ===== */
+function parseFiliation(text){
+ let t=' '+String(text||'').replace(/\r?\n/g,' ; ').replace(/\s+/g,' ')+' ';const out={};const take=(re,fn)=>{const x=t.match(re);if(x){fn(x);t=t.replace(x[0],' ; ')}};
+ take(/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/,x=>out.email=x[0].replace(/[.]+$/,''));
+ take(/\b([XYZ])[\s.-]?(\d{7})[\s.-]?([A-Z])\b/i,x=>{out.docType='nie';out.documentId=(x[1]+x[2]+x[3]).toUpperCase()});
+ if(!out.documentId)take(/\b(\d{2}\.?\d{3}\.?\d{3})[\s.-]?([A-Z])\b/i,x=>{out.docType='dni';out.documentId=(x[1].replace(/\./g,'')+x[2]).toUpperCase()});
+ take(/\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b/,x=>out.birth=`${x[1].padStart(2,'0')}/${x[2].padStart(2,'0')}/${x[3]}`);
+ if(!out.birth)take(new RegExp(`\\b(\\d{1,2}) de (${MONTHS.join('|')}) de[l]? (\\d{4})\\b`,'i'),x=>out.birth=`${x[1].padStart(2,'0')}/${String(MONTHS.indexOf(x[2].toLowerCase())+1).padStart(2,'0')}/${x[3]}`);
+ take(/(?:\+34|0034)?[\s.-]?\b[6789]\d{2}[\s.-]?(?:\d{3}[\s.-]?\d{3}|\d{2}[\s.-]?\d{2}[\s.-]?\d{2})\b/,x=>out.phone=x[0].replace(/[^\d+]/g,''));
+ take(/[;,.\s]hij[oa] de [^;,.]+/i,()=>{});
+ const place="([\\p{L}](?:(?! (?:y |e )?(?:vecin|resident|natural|nacid|con |titular|domicili|hij))[\\p{L}'’\\- ])*(?:\\s*\\([\\p{L} \\-]+\\))?)";const tidy=v=>clean(v.replace(/\s*\(([^)]+)\)/,', $1'));
+ take(new RegExp(`\\b(?:natural de|lugar de nacimiento:?|nacid[oa](?:\\s+(?:el|en fecha|con fecha)?\\s*[;,]*)?\\s*en)\\s+${place}`,'iu'),x=>out.birthPlace=tidy(x[1]));
+ take(new RegExp(`\\b(?:vecin[oa] de|residente en|localidad:?|provincia:?)\\s+${place}`,'iu'),x=>out.location=tidy(x[1]));
+ if(!out.birthPlace&&out.birth)take(new RegExp(`;\\s*(?:,\\s*)?en\\s+${place}`,'iu'),x=>out.birthPlace=tidy(x[1]));
+ take(/\bnacionalidad:?\s+([\p{L} ]+)/iu,x=>out.country=clean(x[1]));
+ const lab=(re,k)=>take(re,x=>out[k]=clean(x[1]));
+ lab(/\b(?:primer apellido|1[.º]?\s*er? apellido|apellido 1)\s*:\s*([\p{L}'’\- ]+?)(?=\s*(?:;|,|$)|\s+(?:segundo|2))/iu,'surname1');lab(/\b(?:segundo apellido|2[.º]?\s*o? apellido|apellido 2)\s*:\s*([\p{L}'’\- ]+?)(?=\s*(?:;|,|$)|\s+nombre)/iu,'surname2');
+ let given='',sur='';take(/\bapellidos\s*:\s*([\p{L}'’\- ]+?)(?=\s*(?:;|,|$)|\s+nombre)/iu,x=>sur=x[1]);
+ if(sur||out.surname1)take(/\bnombre\s*:\s*([\p{L}'’\- ]+?)(?=\s*(?:;|,|$)|\s+(?:apellidos|dni|nie))/iu,x=>given=x[1]);
+ const units=v=>{const u=[];let p=[];for(const w of clean(v).split(' ').filter(Boolean)){p.push(w);if(!PARTICLE.test(w)){u.push(p.join(' '));p=[]}}if(p.length&&u.length)u[u.length-1]+=' '+p.join(' ');return u};
+ const splitSur=v=>{const u=units(v);return u.length<=2?[u[0]||'',u[1]||'']:[u.slice(0,-1).join(' '),u[u.length-1]]};
+ if(!given&&!sur&&!out.surname1){
+  t=t.replace(/\b(?:nombre y apellidos|apellidos y nombre|nombre completo|filiaci[oó]n|identidad|dni|nif|nie|n[º°.]|tel[eé]fonos?|tlf|m[oó]vil|correo|e-?mail|fecha de nacimiento|nacid[oa](?: el)?|f\.? ?nac\.?|titular del?|con|don|do[ñn]a|dña?\.|d[ªa]?\.|sr[a]?\.)(?=[\s:;,.]|$)/giu,' ').replace(/[:.]/g,' ');
+  const first=t.split(';').map(x=>x.replace(/^[\s,]+|[\s,]+$/g,'')).find(x=>/\p{L}{2}/u.test(x))||'',c=first.split(',').map(clean).filter(x=>/^[\p{L}'’\-ªº ]+$/u.test(x));
+  if(c.length>1){sur=c[0];given=c[1]}
+  else{const u=units(c[0]||''),known=w=>Object.hasOwn(EQUIV,fold(w))||/^(jose|juan|maria|ana|luis|eva|ivan|raul|ruben|adrian|lucia|paula|sara|alba|irene|rocio|hugo|martina|nicolas|julia|marina|noelia|veronica|sandra|andrea|alicia|yolanda|belen|lorena|julian|alfonso|emilio|julio|mario|diego|alvaro|adrian|cesar|hector|mohamed|ahmed|fatima)$/.test(fold(w)),surn=w=>COMMON_SURNAMES.has(fold(w));let g=0;while(g<u.length-2&&known(u[u.length-1-g])&&!surn(u[u.length-1-g]))g++;
+   if(g&&surn(u[0])&&!known(u[0])){given=u.slice(-g).join(' ');[out.surname1,out.surname2]=splitSur(u.slice(0,-g).join(' '))}
+   else if(u.length>=4){given=u.slice(0,-2).join(' ');sur=u.slice(-2).join(' ');[out.surname1,out.surname2]=u.slice(-2)}else if(u.length===3){const compound=Object.hasOwn(EQUIV,fold(u[0]+' '+u[1]));given=compound?u[0]+' '+u[1]:u[0];out.surname1=compound?u[2]:u[1];out.surname2=compound?'':u[2]}else if(u.length===2){given=u[0];out.surname1=u[1]}}
+ }
+ if(sur&&!out.surname1)[out.surname1,out.surname2]=splitSur(sur);
+ if(given)out.firstName=given;
+ for(const k of ['firstName','surname1','surname2','birthPlace','location'])if(out[k]&&out[k]===out[k].toUpperCase())out[k]=out[k].split(', ').map(titleCase).join(', ');
+ for(const k of Object.keys(out))if(!out[k])delete out[k];
+ return out;
+}
+
+function prepare(){syncFromForm();const validName=Boolean(state.subject.firstName&&state.subject.surname1),validDoc=validateSpanishId(state.subject.documentId,state.subject.docType);if(!validName&&!validDoc.ok&&!clean(state.subject.aliases)){toast('Introduce nombre y apellido, un alias o un documento válido');updateValidation();return}if(!validName)state.mode='document';else if(!state.subject.documentId)state.mode='name';setMode(state.mode,false);if(!state.caseInfo.id){state.caseInfo.id=`RP-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;$('#caseId').value=state.caseInfo.id}state.queries=queryTemplates();state.activeCategory='all';saveLocal();renderAll();setView('searchView');toast(`${state.queries.length} consultas preparadas`)}
+function updateValidation(){syncFromForm();const chip=$('#validationChip'),nameOk=Boolean(state.subject.firstName&&state.subject.surname1),docResult=validateSpanishId(state.subject.documentId,state.subject.docType),hasDoc=Boolean(state.subject.documentId);let ok=nameOk||docResult.ok||Boolean(state.subject.aliases),msg='Falta un identificador suficiente';if(nameOk&&docResult.ok)msg='Nombre y documento utilizables';else if(nameOk)msg=hasDoc?'Nombre utilizable · '+docResult.msg:'Nombre utilizable';else if(docResult.ok)msg=docResult.msg;else if(hasDoc)msg=docResult.msg;else if(state.subject.aliases)msg='Alias utilizable · identidad pendiente';chip.textContent=msg;chip.className='chip '+(ok?'good':'red');renderDocHint();renderNameVariants()}
+['#firstName','#surname1','#surname2','#aliases','#documentId','#docType','#location','#birthPlace','#birth','#occupation','#territory','#country'].forEach(s=>$(s).addEventListener('input',updateValidation));
+function renderDocHint(){const el=$('#docHint'),v=state.subject.documentId,type=state.subject.docType;let msg='';const num=type==='dni'&&/^\d{7,8}$/.test(v)?v.padStart(8,'0'):type==='nie'&&/^[XYZ]\d{7}$/.test(v)?v:'';if(num){const n=Number(num.replace(/^[XYZ]/,c=>({X:'0',Y:'1',Z:'2'}[c]))),full=num+'TRWAGMYFPDXBNJZSQVHLCKE'[n%23];msg=`<button type="button" class="btn small ghost" id="completeDoc">Completar letra: ${esc(full)}</button>`}else if(v&&type==='dni'&&/^[XYZ]\d{7}[A-Z]$/.test(v))msg='<button type="button" class="btn small ghost" id="toNie">Es un NIE: cambiar tipo</button>';else if(v&&docInfo()?.masked)msg=`<span class="hint">Cifras visibles en publicaciones oficiales: <b>${esc(docInfo().masked)}</b></span>`;el.innerHTML=msg;if($('#completeDoc'))$('#completeDoc').onclick=()=>{$('#documentId').value=$('#completeDoc').textContent.split(': ')[1];updateValidation()};if($('#toNie'))$('#toNie').onclick=()=>{$('#docType').value='nie';updateValidation()}}
+function renderNameVariants(){const m=nameModel(),r=homonymRisk(),t=territoryOf(),groups=[['Ambos órdenes',m.strict],['Con y sin tildes',m.accent],['Iniciales y abreviaturas',m.abbr],['Hipocorísticos y cooficiales',m.equiv],['Sin segundo apellido',m.short],['Nombre incompleto',m.partial],['Partículas',m.particle],['Grafías alternativas',m.spell],['Apellidos permutados',m.swap],['Alias',splitList(state.subject.aliases)]].filter(g=>g[1].length);
+ $('#nameVariants').innerHTML=groups.length?groups.map(([g,l])=>`<div class="variant-group"><b>${g}</b>${l.map(v=>`<span class="variant-chip">${esc(v)}</span>`).join('')}</div>`).join(''):'<span class="hint">Introduce una identidad para generar variantes de búsqueda.</span>';
+ $('#riskBox').innerHTML=(r?`<div class="risk ${r.level}">${esc(r.text)}</div>`:'')+(t?`<div class="hint">Territorio aplicado: <b>${esc([t.prov,t.ccaa].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · '))}</b></div>`:'')}
+function regenerate(){if(!state.queries.length)return;state.queries=queryTemplates();if(!state.queries.some(q=>q.category===state.activeCategory))state.activeCategory='all'}
+function syncPrefs(){const p=state.prefs;$('#engine').value=p.engine;$('#coverage').value=p.coverage;$('#period').value=p.period;$('#literal').checked=p.literal;$('#spainOnly').checked=p.spain}
+function applyParsed(){const p=parseFiliation($('#pasteBox').value),keys=Object.keys(p);if(!p.firstName&&!p.documentId){toast('No se ha reconocido ningún nombre o documento');return}if(p.docType)$('#docType').value=p.docType;for(const k of keys)if(k!=='docType'&&$('#'+k))$('#'+k).value=p[k];if(p.firstName&&!p.surname2)$('#surname2').value='';updateValidation();saveLocal();toast('Filiación interpretada: revisa los campos')}
 $('#copyVariantsBtn').onclick=()=>copyText(nameForms().join('\n'),'Variantes nominales copiadas');
 function engineUrl(query,kind='web'){
- const q=encodeURIComponent(query),engine=$('#engine').value;
- if(kind==='images'){
-  if(engine==='bing')return `https://www.bing.com/images/search?q=${q}`;
-  if(engine==='ddg')return `https://duckduckgo.com/?q=${q}&iax=images&ia=images`;
-  if(engine==='yandex')return `https://yandex.com/images/search?text=${q}`;
-  return `https://www.google.com/search?tbm=isch&q=${q}`;
- }
- return engine==='bing'?`https://www.bing.com/search?q=${q}`:engine==='ddg'?`https://duckduckgo.com/?q=${q}`:engine==='yandex'?`https://yandex.com/search/?text=${q}`:`https://www.google.com/search?q=${q}`;
+ const p=state.prefs,engine=p.engine;let text=query;const day=864e5,back={month:31,year:365,five:1826}[p.period],now=new Date(),from=back?new Date(now-back*day):null,iso=d=>d.toISOString().slice(0,10),us=d=>`${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`;
+ if(engine==='yandex'&&from&&kind!=='images')text+=` date:>${iso(from).replace(/-/g,'')}`;
+ const u=(base,params)=>base+'?'+Object.entries(params).filter(x=>x[1]!==''&&x[1]!=null).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+ if(engine==='bing')return u('https://www.bing.com/'+({images:'images/search',news:'news/search'}[kind]||'search'),{q:text,setlang:'es',cc:'ES',filters:from&&kind==='web'?`ex1:"ez5_${Math.floor(from/day)}_${Math.floor(now/day)}"`:''});
+ if(engine==='ddg')return u('https://duckduckgo.com/',{q:text,kl:'es-es',df:from?`${iso(from)}..${iso(now)}`:'',iax:kind==='images'?'images':'',iar:kind==='news'?'news':'',ia:kind==='web'?'web':kind});
+ if(engine==='brave')return u('https://search.brave.com/'+({images:'images',news:'news'}[kind]||'search'),{q:text,country:p.spain?'es':'',tf:from?`${iso(from)}to${iso(now)}`:''});
+ if(engine==='yandex')return kind==='images'?u('https://yandex.com/images/search',{text}):u('https://yandex.com/search/',{text});
+ const tbs=[p.literal&&kind==='web'?'li:1':'',from&&kind!=='images'?`cdr:1,cd_min:${us(from)},cd_max:${us(now)}`:''].filter(Boolean).join(',');
+ return u('https://www.google.com/search',{q:text,hl:'es',gl:'es',pws:0,filter:kind==='web'?0:'',nfpr:1,udm:kind==='images'?2:kind==='web'?14:'',tbm:kind==='news'?'nws':'',tbs,cr:p.spain?'countryES':''});
 }
-function openQuery(id){
- const q=state.queries.find(x=>x.id===id);if(!q)return;
- window.open(engineUrl(q.query,q.kind),'_blank','noopener,noreferrer');
- state.searchLog.push({id:uid(),queryId:id,title:q.title,query:q.query,engine:$('#engine').value,kind:q.kind||'web',opened:new Date().toISOString()});
+function openedParts(id){return new Set(state.searchLog.filter(x=>x.queryId===id&&(x.engine===state.prefs.engine||x.kind==='portal')).map(x=>x.part||0))}
+function openQuery(id,part){
+ const q=state.queries.find(x=>x.id===id);if(!q)return;const done=openedParts(id);
+ if(part==null){part=q.parts.findIndex((_,i)=>!done.has(i));if(part<0)part=0}
+ const text=q.parts[part]??q.parts[0];
+ if(q.kind==='portal'){if(q.copy)copyText(q.copy,'Texto copiado: pégalo en el buscador del portal');window.open(q.url,'_blank','noopener,noreferrer')}
+ else window.open(engineUrl(text,q.kind),'_blank','noopener,noreferrer');
+ state.searchLog.push({id:uid(),queryId:id,part,title:q.title+(q.parts.length>1?` (${part+1}/${q.parts.length})`:''),query:q.kind==='portal'?`${q.url} · ${text}`:text,engine:q.kind==='portal'?'Portal directo':state.prefs.engine,kind:q.kind||'web',opened:new Date().toISOString()});
  saveLocal();renderSearches();updateMetrics();
 }
+function openNext(){const q=visibleQueries().find(q=>!state.searchReviews[q.id]&&openedParts(q.id).size<q.parts.length);if(!q){toast('No quedan consultas sin abrir en esta vista');return}openQuery(q.id)}
 async function copyText(value,message='Copiado'){
  try{await navigator.clipboard.writeText(value);toast(message)}catch{const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();document.execCommand('copy');area.remove();toast(message)}
 }
-function copyQuery(id){const q=state.queries.find(x=>x.id===id);if(q)copyText(q.query,'Dork copiado')}
+function copyQuery(id){const q=state.queries.find(x=>x.id===id);if(q)copyText(q.parts.join('\n\n'),q.kind==='portal'?'Texto copiado':'Dork copiado')}
 function toggleReviewed(id){state.searchReviews[id]=!state.searchReviews[id];saveLocal();renderSearches();updateMetrics()}
 function prefillEvidenceFromQuery(id){
  const q=state.queries.find(x=>x.id===id);if(!q)return;
- const type={social:'Perfil social',identity:'Documento',professional:'Empresa / actividad',official:'Registro oficial',images:'Imagen',documents:'Noticia / publicación',technical:'Alias'}[q.category]||'Nombre / identidad';
- clearEvidenceForm();$('#evType').value=type;$('#evValue').value=`Resultado de: ${q.title}`;$('#evSource').value=$('#engine').selectedOptions[0]?.textContent||'Buscador';$('#evNotes').value=`Dork utilizado: ${q.query}\n\nCoincidencias observadas: `;setView('evidenceView');setTimeout(()=>$('#evUrl').focus(),150);
+ const type={social:'Perfil social',identity:'Documento',professional:'Empresa / actividad',official:'Registro oficial',territorial:'Registro oficial',direct:'Registro oficial',business:'Empresa / actividad',press:'Noticia / publicación',images:'Imagen',documents:'Noticia / publicación',events:'Noticia / publicación',alias:'Alias',contact:'Teléfono',technical:'Alias'}[q.category]||'Nombre / identidad';
+ clearEvidenceForm();$('#evType').value=type;$('#evValue').value=`Resultado de: ${q.title}`;$('#evSource').value=q.kind==='portal'?q.title:$('#engine').selectedOptions[0]?.textContent||'Buscador';$('#evNotes').value=`Consulta utilizada: ${q.parts.join('\n')}\n\nCoincidencias observadas: `;setView('evidenceView');setTimeout(()=>$('#evUrl').focus(),150);
 }
 function renderFilters(){const cats=['all',...new Set(state.queries.map(q=>q.category))];$('#searchFilters').innerHTML=cats.map(c=>`<button class="filter ${state.activeCategory===c?'active':''}" data-cat="${esc(c)}">${esc(categoryLabels[c]||c)} <span class="count">${c==='all'?state.queries.length:state.queries.filter(q=>q.category===c).length}</span></button>`).join('');$$('#searchFilters .filter').forEach(b=>b.onclick=()=>{state.activeCategory=b.dataset.cat;renderFilters();renderSearches()})}
 function visibleQueries(){
  const term=clean($('#queryFilter').value).toLowerCase(),priority=$('#priorityFilter').value;
  const status=$('#reviewFilter').value,opened=new Set(state.searchLog.map(x=>x.queryId));
- return state.queries.filter(q=>(status==='all'||status==='pending'&&!state.searchReviews[q.id]||status==='reviewed'&&state.searchReviews[q.id]||status==='opened'&&opened.has(q.id))&&(state.activeCategory==='all'||q.category===state.activeCategory)&&(priority==='all'||q.priority===priority)&&(!term||(q.title+' '+q.query+' '+q.desc).toLowerCase().includes(term)));
+ return state.queries.filter(q=>(status==='all'||status==='pending'&&!state.searchReviews[q.id]||status==='reviewed'&&state.searchReviews[q.id]||status==='opened'&&opened.has(q.id))&&(state.activeCategory==='all'||q.category===state.activeCategory)&&(priority==='all'||q.priority===priority)&&(!term||(q.title+' '+q.parts.join(' ')+' '+q.desc).toLowerCase().includes(term)));
 }
 function renderSearchIntel(){
  const reviewed=Object.keys(state.searchReviews).filter(id=>state.searchReviews[id]),opened=new Set(state.searchLog.map(x=>x.queryId)),reviewedQueries=state.queries.filter(q=>state.searchReviews[q.id]),reviewedCats=new Set(reviewedQueries.map(q=>q.category)),high=state.queries.filter(q=>q.priority==='high'),highDone=high.filter(q=>state.searchReviews[q.id]).length;
@@ -303,7 +544,8 @@ function renderSearchIntel(){
  else{
   items.push([`${highDone} de ${high.length} consultas de prioridad alta revisadas.`,highDone<high.length?'alert':'']);
   if(!reviewedCats.has('official'))items.push(['Pendiente de contraste en fuentes oficiales.','alert']);
-  if(!reviewedCats.has('images'))items.push(['Pendiente de contraste fotográfico contextual.','alert']);
+  if(state.queries.some(q=>q.category==='direct')&&!reviewedCats.has('direct'))items.push(['Pendientes los buscadores propios (TEU, TEJU, BDNS): Google apenas indexa su contenido.','alert']);
+  const r=homonymRisk();if(r&&r.level==='high')items.push([r.text,'alert']);
   if(opened.size&&!state.evidence.length)items.push(['Hay búsquedas abiertas pero ningún resultado documentado.','alert']);
   if(state.evidence.length)items.push([`${state.evidence.length} hallazgos documentados en ${new Set(state.evidence.map(evidenceDomain)).size} fuentes.`,'']);
  }
@@ -313,14 +555,24 @@ function renderSearchIntel(){
 }
 function renderSearches(){
  renderFilters();const list=visibleQueries(),opened=new Set(state.searchLog.map(x=>x.queryId));
- $('#queryGrid').innerHTML=list.map((q,i)=>{const reviewed=Boolean(state.searchReviews[q.id]);return `<article class="query ${reviewed?'reviewed':''}"><div class="qicon">${String(i+1).padStart(2,'0')}</div><div class="qmain"><div class="qmeta"><b>${esc(q.title)}</b><span class="priority ${q.priority}">${esc(priorityLabels[q.priority])}</span>${q.kind==='images'?'<span class="tag">Imágenes</span>':''}</div><p title="${esc(redactDocument(q.query))}">${esc(redactDocument(q.query))}</p><p>${esc(q.desc)}</p></div><div class="qactions"><button class="btn openq ${opened.has(q.id)?'done':''}" data-open="${esc(q.id)}">${opened.has(q.id)?'Abrir de nuevo':'Abrir'}</button><button class="btn ghost editq" data-edit-query="${esc(q.id)}">Editar dork</button><button class="btn ghost copyq" data-copy="${esc(q.id)}">Copiar</button><button class="btn ghost reviewq ${reviewed?'checked':''}" data-review="${esc(q.id)}">${reviewed?'✓ Revisada':'Marcar revisada'}</button><button class="btn ghost evidq" data-evidence="${esc(q.id)}">＋ Hallazgo</button></div></article>`}).join('');
- $('#queryEmpty').textContent=state.queries.length?'No hay consultas que coincidan con los filtros.':'Introduce nombre y apellido, un alias o un documento y genera las búsquedas.';$('#queryEmpty').classList.toggle('hidden',list.length>0);$$('[data-open]').forEach(b=>b.onclick=()=>openQuery(b.dataset.open));$$('[data-copy]').forEach(b=>b.onclick=()=>copyQuery(b.dataset.copy));$$('[data-review]').forEach(b=>b.onclick=()=>toggleReviewed(b.dataset.review));$$('[data-evidence]').forEach(b=>b.onclick=()=>prefillEvidenceFromQuery(b.dataset.evidence));$('#searchCount').textContent=state.queries.length;renderSearchIntel();
+ const L=ENGINES[state.prefs.engine];$('#engineNote').textContent=L.note;
+ $('#queryGrid').innerHTML=list.map((q,i)=>{const reviewed=Boolean(state.searchReviews[q.id]),done=openedParts(q.id),n=q.parts.length,portal=q.kind==='portal',all=done.size>=n;
+  const w=portal||q.raw?'':`${Math.max(...q.parts.map(wordCount))}/${L.words} palabras${n>1?` · ${n} partes`:''}`;
+  const lines=portal?`<p class="dork">Copiar en el portal: ${esc(redactDocument(q.copy))}</p>`:q.parts.map((p,k)=>`<p class="dork ${done.has(k)?'was-open':''}">${n>1?`<button class="partq" data-open="${esc(q.id)}" data-part="${k}" title="Abrir esta parte">${k+1}/${n}</button> `:''}${esc(redactDocument(p))}</p>`).join('');
+  return `<article class="query ${reviewed?'reviewed':''}"><div class="qicon">${String(i+1).padStart(2,'0')}</div><div class="qmain"><div class="qmeta"><b>${esc(q.title)}</b><span class="priority ${q.priority}">${esc(priorityLabels[q.priority])}</span>${q.kind==='images'?'<span class="tag">Imágenes</span>':q.kind==='news'?'<span class="tag">Noticias</span>':portal?'<span class="tag">Portal</span>':''}</div><p class="qdesc">${esc(q.desc)}</p>${lines}${w?`<p class="qwords ${Math.max(...q.parts.map(wordCount))>L.words?'invalid':''}">${w}${Math.max(...q.parts.map(wordCount))>L.words?' · supera el límite del buscador: el final puede ignorarse':''}</p>`:''}</div><div class="qactions"><button class="btn openq ${all?'done':''}" data-open="${esc(q.id)}">${all?'Abrir de nuevo':n>1?`Abrir ${[...q.parts.keys()].find(k=>!done.has(k))+1}/${n}`:'Abrir'}</button>${portal?'':`<button class="btn ghost editq" data-edit-query="${esc(q.id)}">Editar dork</button>`}<button class="btn ghost copyq" data-copy="${esc(q.id)}">Copiar</button><button class="btn ghost reviewq ${reviewed?'checked':''}" data-review="${esc(q.id)}">${reviewed?'✓ Revisada':'Marcar revisada'}</button><button class="btn ghost evidq" data-evidence="${esc(q.id)}">＋ Hallazgo</button></div></article>`}).join('');
+ $('#queryEmpty').textContent=state.queries.length?'No hay consultas que coincidan con los filtros.':'Introduce nombre y apellido, un alias o un documento y genera las búsquedas.';$('#queryEmpty').classList.toggle('hidden',list.length>0);$$('[data-open]').forEach(b=>b.onclick=()=>openQuery(b.dataset.open,b.dataset.part==null?undefined:Number(b.dataset.part)));$$('[data-copy]').forEach(b=>b.onclick=()=>copyQuery(b.dataset.copy));$$('[data-review]').forEach(b=>b.onclick=()=>toggleReviewed(b.dataset.review));$$('[data-evidence]').forEach(b=>b.onclick=()=>prefillEvidenceFromQuery(b.dataset.evidence));$('#searchCount').textContent=state.queries.length;renderSearchIntel();
 }
 $('#reviewFilter').addEventListener('change',renderSearches);
-$('#queryGrid').addEventListener('click',e=>{const b=e.target.closest('[data-edit-query]');if(!b)return;const q=state.queries.find(q=>q.id===b.dataset.editQuery);const value=prompt('Editar consulta. Se añadirá como consulta personalizada:',q.query);if(!clean(value))return;const item={...q,id:`dork-${q.category}-${queryHash(q.kind+'|'+clean(value))}`,query:clean(value),title:q.title+' · personalizada',custom:true};state.customQueries=state.customQueries||[];state.customQueries.push(item);state.queries.push(item);saveLocal();renderSearches();updateMetrics()});
+function addCustom(value,base){const query=clean(value);if(!query)return;const item={id:`dork-${base.category}-${queryHash((base.kind||'web')+'|'+query)}`,category:base.category,priority:base.priority,title:base.title,query,desc:base.desc,kind:base.kind||'web',identity:identityKey()};state.customQueries=state.customQueries||[];if(state.queries.some(q=>q.id===item.id)){toast('Esa consulta ya existe');return}state.customQueries.push(item);state.queries.push({...item,raw:query,custom:true,parts:[translate(query,state.prefs.engine)]});saveLocal();renderSearches();updateMetrics();toast('Consulta añadida')}
+$('#queryGrid').addEventListener('click',e=>{const b=e.target.closest('[data-edit-query]');if(!b)return;const q=state.queries.find(q=>q.id===b.dataset.editQuery);addCustom(prompt('Editar consulta. Se añadirá como consulta personalizada:',q.raw||q.parts[0]),{...q,title:q.title.replace(/ · personalizada$/,'')+' · personalizada'})});
+$('#addDorkBtn').onclick=()=>addCustom(prompt('Escribe un dork propio (sintaxis de Google):',nameModel().valid?orTerms(nameModel().strict)+' ':''),{category:'general',priority:'medium',title:'Dork propio',desc:'Consulta añadida por el investigador.',kind:'web'});
+$('#openNextBtn').onclick=openNext;
+for(const [id,key,prop] of [['#engine','engine','value'],['#coverage','coverage','value'],['#period','period','value'],['#literal','literal','checked'],['#spainOnly','spain','checked']])$(id).addEventListener('change',()=>{state.prefs[key]=$(id)[prop];regenerate();saveLocal();renderSearches();updateMetrics()});
+$('#parseBtn').onclick=applyParsed;$('#clearPasteBtn').onclick=()=>{$('#pasteBox').value=''};
+$('#exportCsvBtn').onclick=()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};const rows=[['Ámbito','Prioridad','Consulta','Parte','Buscador','Dork','URL','Revisada']];for(const q of visibleQueries())q.parts.forEach((p,i)=>rows.push([categoryLabels[q.category],priorityLabels[q.priority],q.title,`${i+1}/${q.parts.length}`,q.kind==='portal'?'Portal':ENGINES[state.prefs.engine].name,p,q.kind==='portal'?q.url:engineUrl(p,q.kind),state.searchReviews[q.id]?'Sí':'No']));downloadText('\ufeff'+rows.map(r=>r.map(c).join(';')).join('\r\n'),`${filename(state.caseInfo.id)}-dorks.csv`,'text/csv;charset=utf-8');toast('CSV exportado: contiene los datos sin enmascarar')};
 $('#queryFilter').addEventListener('input',renderSearches);$('#priorityFilter').addEventListener('change',renderSearches);$('#prepareBtn').onclick=prepare;
 $('#goEvidenceBtn').onclick=()=>setView('evidenceView');
-$('#copyQueriesBtn').onclick=()=>copyText(visibleQueries().map(q=>`[${priorityLabels[q.priority]}] ${q.title}\n${q.query}`).join('\n\n'),'Consultas visibles copiadas');
+$('#copyQueriesBtn').onclick=()=>copyText(visibleQueries().map(q=>`[${priorityLabels[q.priority]}] ${q.title}\n${q.parts.join('\n')}`).join('\n\n'),'Consultas visibles copiadas');
 $('#resetReviewsBtn').onclick=()=>{if(confirm('¿Reiniciar el control de consultas revisadas?')){state.searchReviews={};saveLocal();renderSearches();updateMetrics()}};
 function evidenceDomain(e){try{return new URL(e.url).hostname.replace(/^www\./,'')}catch{return clean(e.source).toLowerCase()||'sin fuente'}}
 function addEvidence(){const value=clean($('#evValue').value);if(!value){toast('Introduce el valor o título del hallazgo');return}const url=clean($('#evUrl').value);if(url&&!safeUrl(url)){toast('La URL debe comenzar por http:// o https://');return}const duplicate=!state.editEvidenceId&&state.evidence.find(e=>(url&&safeUrl(e.url)===safeUrl(url))||clean(e.value).toLowerCase()===value.toLowerCase());if(duplicate&&!confirm(`Ya existe un hallazgo similar: «${duplicate.value}». ¿Añadirlo de todos modos?`))return;const item={id:state.editEvidenceId||uid(),type:$('#evType').value,value,url,source:clean($('#evSource').value),date:$('#evDate').value||today(),confidence:Number($('#evConfidence').value),relation:$('#evRelation').value,notes:$('#evNotes').value.trim(),created:state.evidence.find(e=>e.id===state.editEvidenceId)?.created||new Date().toISOString(),updated:new Date().toISOString()};if(state.editEvidenceId){const i=state.evidence.findIndex(e=>e.id===state.editEvidenceId);state.evidence[i]=item;state.edges.filter(e=>e.automatic&&e.to===item.id).forEach(e=>e.label=item.relation);state.editEvidenceId=null;toast('Evidencia actualizada')}else{state.evidence.push(item);state.edges.push({id:uid(),from:'subject',to:item.id,label:item.relation,automatic:true});toast('Evidencia añadida')}clearEvidenceForm();state.positions={};saveLocal();renderAll()}
@@ -364,19 +616,19 @@ function reportHtml(standalone=false){
  const eRows=state.evidence.length?state.evidence.map((e,i)=>{const link=safeUrl(e.url);return `<tr><td>${i+1}</td><td>${esc(e.type)}<br><b>${esc(e.value)}</b></td><td>${esc(e.source||evidenceDomain(e))}<br>${esc(e.date)}</td><td>${e.confidence}%</td><td>${esc(e.notes||'—')}${link?`<br><a href="${esc(link)}">${esc(link)}</a>`:''}</td></tr>`}).join(''):'<tr><td colspan="5">No se han registrado evidencias.</td></tr>';
  const relations=state.edges.length?state.edges.map(e=>{const a=graphNodes().find(n=>n.id===e.from),b=graphNodes().find(n=>n.id===e.to);return `<li>${esc(a?.value||e.from)} — <b>${esc(e.label)}</b> → ${esc(b?.value||e.to)}</li>`}).join(''):'<li>No se han registrado vínculos.</li>';
  const insights=d.insights.map(x=>`<li>${esc(x)}</li>`).join('');
- const body=`<img class="report-logo" style="width:100px;float:right" src="${$('.brand-logo').src}" alt="RASTRO PERSON"><div class="classification">Uso profesional · Fuentes abiertas</div><h1>INFORME RASTRO-PERSON</h1><p class="reportmeta">Expediente: <b>${esc(state.caseInfo.id||'Sin referencia')}</b> · Organización o equipo: ${esc(state.caseInfo.unit||'No indicada')} · Generado: ${esc(new Date().toLocaleString('es-ES'))}</p><h2>1. Objeto de la investigación</h2><p><b>Denominación:</b> ${esc(subjectTitle())}<br><b>Nombre:</b> ${esc(fullName()||'No indicado')}<br><b>Documento:</b> ${esc(displayDocument()||'No indicado')}<br><b>Alias:</b> ${esc(s.aliases||'No indicados')}<br><b>Contexto:</b> ${esc([s.location,s.country,s.occupation,s.birth].filter(Boolean).join(' · ')||'No indicado')}</p><h2>2. Actividad de búsqueda</h2><p>Se prepararon <b>${state.queries.length}</b> consultas, se abrieron <b>${d.opened}</b> y se marcaron como revisadas <b>${d.reviewed}</b>. La herramienta no conserva resultados externos salvo los que el investigador documenta.</p><details><summary>Historial de consultas abiertas (${state.searchLog.length})</summary><ul>${state.searchLog.map(x=>`<li>${esc(x.opened)} · ${esc(x.engine)} · ${esc(x.query)}</li>`).join('')}</ul></details><h2>3. Evidencias registradas</h2><table><thead><tr><th>#</th><th>Tipo / dato</th><th>Fuente / fecha</th><th>Conf.</th><th>Observaciones</th></tr></thead><tbody>${eRows}</tbody></table><h2>4. Líneas de inteligencia y vacíos</h2><ul>${insights}</ul><h2>5. Valoración del conjunto</h2><p>Cobertura documental orientativa: <b>${d.score}%</b>. Se registraron ${state.evidence.length} hallazgos procedentes de ${d.domains.length} fuentes diferenciadas. Esta valoración pondera la confianza declarada, la diversidad y la cantidad de fuentes; no sustituye la verificación humana ni acredita identidad.</p><h2>6. Relaciones</h2><ul>${relations}</ul><h2>7. Observaciones metodológicas</h2><p>Las coincidencias nominales pueden corresponder a homónimos. Deben verificarse con atributos independientes y conservarse la URL, la fecha de consulta y, cuando proceda, una copia o registro de obtención conforme al protocolo aplicable.</p>`;
+ const body=`<img class="report-logo" style="width:100px;float:right" src="${$('.brand-logo').src}" alt="RASTRO PERSON"><div class="classification">Uso profesional · Fuentes abiertas</div><h1>INFORME RASTRO-PERSON</h1><p class="reportmeta">Expediente: <b>${esc(state.caseInfo.id||'Sin referencia')}</b> · Organización o equipo: ${esc(state.caseInfo.unit||'No indicada')} · Generado: ${esc(new Date().toLocaleString('es-ES'))}</p><h2>1. Objeto de la investigación</h2><p><b>Denominación:</b> ${esc(subjectTitle())}<br><b>Nombre:</b> ${esc(fullName()||'No indicado')}<br><b>Documento:</b> ${esc(displayDocument()||'No indicado')}<br><b>Alias:</b> ${esc(s.aliases||'No indicados')}<br><b>Contexto:</b> ${esc([s.location,s.birthPlace&&'Nacimiento: '+s.birthPlace,s.birth,s.country,s.occupation].filter(Boolean).join(' · ')||'No indicado')}</p><h2>2. Actividad de búsqueda</h2><p>Se prepararon <b>${state.queries.length}</b> consultas, se abrieron <b>${d.opened}</b> y se marcaron como revisadas <b>${d.reviewed}</b>. La herramienta no conserva resultados externos salvo los que el investigador documenta.</p><details><summary>Historial de consultas abiertas (${state.searchLog.length})</summary><ul>${state.searchLog.map(x=>`<li>${esc(x.opened)} · ${esc(x.engine)} · ${esc(x.query)}</li>`).join('')}</ul></details><h2>3. Evidencias registradas</h2><table><thead><tr><th>#</th><th>Tipo / dato</th><th>Fuente / fecha</th><th>Conf.</th><th>Observaciones</th></tr></thead><tbody>${eRows}</tbody></table><h2>4. Líneas de inteligencia y vacíos</h2><ul>${insights}</ul><h2>5. Valoración del conjunto</h2><p>Cobertura documental orientativa: <b>${d.score}%</b>. Se registraron ${state.evidence.length} hallazgos procedentes de ${d.domains.length} fuentes diferenciadas. Esta valoración pondera la confianza declarada, la diversidad y la cantidad de fuentes; no sustituye la verificación humana ni acredita identidad.</p><h2>6. Relaciones</h2><ul>${relations}</ul><h2>7. Observaciones metodológicas</h2><p>Las coincidencias nominales pueden corresponder a homónimos. Deben verificarse con atributos independientes y conservarse la URL, la fecha de consulta y, cuando proceda, una copia o registro de obtención conforme al protocolo aplicable.</p>`;
  const protectedBody=redactDocument(body);
  if(!standalone)return protectedBody;
  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe ${esc(state.caseInfo.id||'RASTRO-PERSON')}</title><style>body{font:15px/1.55 Arial,sans-serif;color:#172532;max-width:980px;margin:35px auto;padding:0 24px}h1{margin:8px 0}h2{font-size:18px;border-bottom:2px solid #b9cfde;padding-bottom:6px;margin-top:28px}.reportmeta{color:#526a7c}.classification{display:inline-block;border:1px solid #6d8290;padding:5px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.1em}table{width:100%;border-collapse:collapse}th,td{padding:9px;border:1px solid #ccd9e2;text-align:left;vertical-align:top}th{background:#dce9f1;font-size:12px}a{color:#145f83;overflow-wrap:anywhere}@media print{body{margin:0;max-width:none}}</style></head><body>${protectedBody}</body></html>`;
 }
 function renderReport(){const score=scoreCase();$('#reportPaper').innerHTML=reportHtml(false);$('#scoreValue').innerHTML=`${score}%<span>cobertura documental</span>`;$('#scoreRing').style.background=`conic-gradient(var(--cyan) ${score*3.6}deg,#18364f 0)`;$('#scoreExplanation').textContent=!state.evidence.length?'Sin evidencias suficientes para evaluar la cobertura documental del conjunto.':score<45?'Conjunto inicial: necesita más atributos y fuentes independientes.':score<75?'Conjunto útil, aunque todavía requiere contrastes adicionales.':'Conjunto con buena diversidad declarada; debe mantenerse la verificación individual de cada dato.'}
 function reportText(){return redactDocument(reportTextRaw())}
-function reportTextRaw(){const d=reportData(),s=state.subject;return [`INFORME RASTRO-PERSON`,`Expediente: ${state.caseInfo.id||'Sin referencia'}`,`Organización o equipo: ${state.caseInfo.unit||'No indicada'}`,`Generado: ${new Date().toLocaleString('es-ES')}`,'',`OBJETIVO`,`Denominación: ${subjectTitle()}`,`Nombre: ${fullName()||'No indicado'}`,`Documento: ${displayDocument()||'No indicado'}`,`Alias: ${s.aliases||'No indicados'}`,`Contexto: ${[s.location,s.country,s.occupation,s.birth].filter(Boolean).join(' · ')||'No indicado'}`,'',`ACTIVIDAD DE BÚSQUEDA`,`Consultas preparadas: ${state.queries.length}`,`Consultas abiertas: ${d.opened}`,`Consultas revisadas: ${d.reviewed}`,'',`EVIDENCIAS (${state.evidence.length})`,...state.evidence.map((e,i)=>`${i+1}. [${e.type}] ${e.value}\n   Fuente: ${e.source||evidenceDomain(e)} · Fecha: ${e.date} · Confianza: ${e.confidence}%\n   URL: ${safeUrl(e.url)||'—'}\n   Observaciones: ${e.notes||'—'}`),'',`LÍNEAS DE INTELIGENCIA Y VACÍOS`,...d.insights.map((x,i)=>`${i+1}. ${x}`),'',`VALORACIÓN`,`Cobertura documental orientativa: ${d.score}% · ${d.domains.length} fuentes diferenciadas.`,`La puntuación no constituye una identificación automática. Verifique cada dato y descarte homónimos.`].join('\n')}
+function reportTextRaw(){const d=reportData(),s=state.subject;return [`INFORME RASTRO-PERSON`,`Expediente: ${state.caseInfo.id||'Sin referencia'}`,`Organización o equipo: ${state.caseInfo.unit||'No indicada'}`,`Generado: ${new Date().toLocaleString('es-ES')}`,'',`OBJETIVO`,`Denominación: ${subjectTitle()}`,`Nombre: ${fullName()||'No indicado'}`,`Documento: ${displayDocument()||'No indicado'}`,`Alias: ${s.aliases||'No indicados'}`,`Contexto: ${[s.location,s.birthPlace&&'Nacimiento: '+s.birthPlace,s.birth,s.country,s.occupation].filter(Boolean).join(' · ')||'No indicado'}`,'',`ACTIVIDAD DE BÚSQUEDA`,`Consultas preparadas: ${state.queries.length}`,`Consultas abiertas: ${d.opened}`,`Consultas revisadas: ${d.reviewed}`,'',`EVIDENCIAS (${state.evidence.length})`,...state.evidence.map((e,i)=>`${i+1}. [${e.type}] ${e.value}\n   Fuente: ${e.source||evidenceDomain(e)} · Fecha: ${e.date} · Confianza: ${e.confidence}%\n   URL: ${safeUrl(e.url)||'—'}\n   Observaciones: ${e.notes||'—'}`),'',`LÍNEAS DE INTELIGENCIA Y VACÍOS`,...d.insights.map((x,i)=>`${i+1}. ${x}`),'',`VALORACIÓN`,`Cobertura documental orientativa: ${d.score}% · ${d.domains.length} fuentes diferenciadas.`,`La puntuación no constituye una identificación automática. Verifique cada dato y descarte homónimos.`].join('\n')}
 function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 function downloadText(text,name,type='text/plain;charset=utf-8'){downloadBlob(new Blob([text],{type}),name)}
 $('#refreshReportBtn').onclick=()=>{renderReport();toast('Informe actualizado')};$('#exportHtmlBtn').onclick=()=>downloadText(reportHtml(true),`${filename(state.caseInfo.id)}-informe.html`,'text/html;charset=utf-8');$('#exportTxtBtn').onclick=()=>downloadText(reportText(),`${filename(state.caseInfo.id)}-informe.txt`);$('#printReportBtn').onclick=()=>{renderReport();window.print()};$('#copyReportBtn').onclick=()=>copyText(reportText(),'Informe copiado');
 function updateMetrics(){const domains=new Set(state.evidence.map(evidenceDomain)),opened=new Set(state.searchLog.map(x=>x.queryId)).size,reviewed=state.queries.filter(q=>state.searchReviews[q.id]).length;$('#mQueries').textContent=state.queries.length;$('#mOpened').textContent=opened;$('#mReviewed').textContent=reviewed;$('#mEvidence').textContent=state.evidence.length;$('#mSources').textContent=state.evidence.length?domains.size:0;$('#caseBadge').textContent=state.caseInfo.id||'SIN EXPEDIENTE'}
-function saveLocal(){try{localStorage.setItem('rastro-person-case',JSON.stringify(state));$('#saveStatus').textContent='Guardado local'}catch{$('#saveStatus').textContent='No guardado · exporta JSON'}}
+function saveLocal(){try{localStorage.setItem('rastro-person-case',JSON.stringify({...state,queries:[]}));$('#saveStatus').textContent='Guardado local'}catch{$('#saveStatus').textContent='No guardado · exporta JSON'}}
 // Import only known data fields. Never trust stored HTML, graph coordinates or IDs.
 function restoreCase(data){
  if(!data||typeof data!=='object'||!data.subject||!Array.isArray(data.evidence))throw new Error('Formato incorrecto');
@@ -386,21 +638,23 @@ function restoreCase(data){
  const evidence=data.evidence.slice(0,5000).map(e=>({id:id(e.id),type:Object.hasOwn(typeColors,e.type)?e.type:'Otro',value:string(e.value),url:safeUrl(e.url),source:string(e.source),date:string(e.date),notes:string(e.notes),relation:string(e.relation)||'relacionado con',confidence:Math.max(0,Math.min(100,Number(e.confidence)||0)),created:string(e.created),updated:string(e.updated)}));
  const ids=new Set(['subject']);for(const e of evidence){if(ids.has(e.id))e.id=uid();ids.add(e.id)}
  const edges=(Array.isArray(data.edges)?data.edges:[]).slice(0,10000).filter(e=>ids.has(e.from)&&ids.has(e.to)).map(e=>({id:id(e.id),from:e.from,to:e.to,label:string(e.label),automatic:e.automatic===true}));
- const searchLog=(Array.isArray(data.searchLog)?data.searchLog:[]).slice(-20000).map(x=>({id:id(x.id),queryId:id(x.queryId),title:string(x.title),query:string(x.query),engine:string(x.engine),kind:x.kind==='images'?'images':'web',opened:string(x.opened)}));
+ const searchLog=(Array.isArray(data.searchLog)?data.searchLog:[]).slice(-20000).map(x=>({id:id(x.id),queryId:id(x.queryId),part:Math.max(0,Math.min(99,Number(x.part)||0)),title:string(x.title),query:string(x.query),engine:string(x.engine),kind:[...KINDS,'portal'].includes(x.kind)?x.kind:'web',opened:string(x.opened)}));
  const searchReviews={};for(const [key,value] of Object.entries(data.searchReviews||{}))if(/^(dork-|custom-)[a-zA-Z0-9_-]+$/.test(key))searchReviews[key]=value===true;
- const customQueries=(Array.isArray(data.customQueries)?data.customQueries:[]).slice(0,200).map(q=>({category:Object.hasOwn(categoryLabels,q.category)?q.category:'general',priority:Object.hasOwn(priorityLabels,q.priority)?q.priority:'medium',title:string(q.title),query:string(q.query),desc:string(q.desc),kind:q.kind==='images'?'images':'web'}));
+ const customQueries=(Array.isArray(data.customQueries)?data.customQueries:[]).slice(0,200).map(q=>({category:Object.hasOwn(categoryLabels,q.category)?q.category:'general',priority:Object.hasOwn(priorityLabels,q.priority)?q.priority:'medium',title:string(q.title),query:string(q.query),desc:string(q.desc),kind:KINDS.includes(q.kind)?q.kind:'web',identity:string(q.identity)}));
+ const rp=data.prefs||{},prefs={engine:Object.hasOwn(ENGINES,rp.engine)?rp.engine:'google',coverage:['precise','balanced','wide'].includes(rp.coverage)?rp.coverage:'balanced',period:['any','month','year','five'].includes(rp.period)?rp.period:'any',literal:rp.literal!==false,spain:rp.spain===true};
  const positions={};for(const key of ids){const p=data.positions?.[key];if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))positions[key]={x:Math.max(55,Math.min(945,p.x)),y:Math.max(55,Math.min(535,p.y))}}
- Object.assign(state,{version:'1.3.0',subject,evidence,edges,searchLog,searchReviews,customQueries,positions,caseInfo:{id:string(data.caseInfo?.id),unit:string(data.caseInfo?.unit),created:string(data.caseInfo?.created)||today(),updated:today()},maskDocument:data.maskDocument!==false,mode:data.mode==='document'?'document':'name',selectedNode:'subject',activeCategory:'all',editEvidenceId:null});
+ Object.assign(state,{version:'2.0.0',prefs,subject,evidence,edges,searchLog,searchReviews,customQueries,positions,caseInfo:{id:string(data.caseInfo?.id),unit:string(data.caseInfo?.unit),created:string(data.caseInfo?.created)||today(),updated:today()},maskDocument:data.maskDocument!==false,mode:data.mode==='document'?'document':'name',selectedNode:'subject',activeCategory:'all',editEvidenceId:null});
 }
 function loadLocal(){try{const raw=localStorage.getItem('rastro-person-case');if(raw)restoreCase(JSON.parse(raw))}catch{toast('No se pudo recuperar el expediente local')}}
-function exportCase(){syncFromForm();saveLocal();downloadText(JSON.stringify(state,null,2),`${filename(state.caseInfo.id)}-expediente.json`,'application/json')}
+function exportCase(){syncFromForm();saveLocal();downloadText(JSON.stringify({...state,queries:state.queries.map(q=>({category:q.category,priority:q.priority,title:q.title,dorks:q.parts,url:q.url||undefined}))},null,2),`${filename(state.caseInfo.id)}-expediente.json`,'application/json')}
 function importCase(file){if(file.size>15*1024*1024){toast('El archivo supera 15 MB');return}const r=new FileReader();r.onerror=()=>toast('No se pudo leer el archivo');r.onload=()=>{try{const d=JSON.parse(r.result);restoreCase(d);syncToForm();state.queries=queryTemplates();saveLocal();renderAll();toast('Expediente importado')}catch{toast('El archivo no es un expediente válido')}finally{$('#importFile').value=''}};r.readAsText(file)}
 $('#exportCaseBtn').onclick=exportCase;$('#importCaseBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=e=>e.target.files[0]&&importCase(e.target.files[0]);$('#saveCaseBtn').onclick=()=>{syncFromForm();state.queries=queryTemplates();saveLocal();renderAll();toast('Expediente guardado')};
 $('#newCaseBtn').onclick=()=>{if(!confirm('¿Crear un expediente nuevo? Exporta antes el actual si deseas conservarlo fuera de este navegador.'))return;localStorage.removeItem('rastro-person-case');location.reload()};
-$('#clearIdentityBtn').onclick=()=>{['#targetLabel','#firstName','#surname1','#surname2','#aliases','#documentId','#location','#occupation','#birth','#country'].forEach(s=>$(s).value='');syncFromForm();state.queries=[];state.searchLog=[];state.searchReviews={};state.customQueries=[];saveLocal();renderAll();updateValidation()};
+$('#clearIdentityBtn').onclick=()=>{['#targetLabel','#firstName','#surname1','#surname2','#aliases','#documentId','#location','#occupation','#birth','#country','#birthPlace','#phone','#email','#exclude','#pasteBox'].forEach(s=>$(s).value='');$('#territory').value='auto';syncFromForm();state.queries=[];state.searchLog=[];state.searchReviews={};state.customQueries=[];saveLocal();renderAll();updateValidation()};
 function renderWorkflow(){const readiness={identifyView:Boolean(fullName()||state.subject.documentId),searchView:state.queries.length>0,evidenceView:state.evidence.length>0,graphView:state.evidence.length>0,reportView:state.evidence.length>0};$$('.workflow-step').forEach(b=>b.classList.toggle('ready',Boolean(readiness[b.dataset.goto])))}
 function renderAll(){updateMetrics();renderNameVariants();renderSearches();renderEvidence();renderGraph();renderReport();renderWorkflow()}
 $$('.field').forEach(f=>{const label=f.querySelector('label'),input=f.querySelector('input,select,textarea');if(label&&input?.id)label.htmlFor=input.id});
+$('#territory').innerHTML='<option value="auto">Automático (según localidad)</option><option value="es">Toda España, sin territorio concreto</option>'+Object.entries(TERRITORIES).map(([c,t])=>`<optgroup label="${esc(c)}"><option value="c:${esc(c)}">${esc(c)} (toda)</option>${Object.keys(t.prov).length>1?Object.keys(t.prov).map(p=>`<option value="p:${esc(p)}">${esc(p)}</option>`).join(''):''}</optgroup>`).join('');
 $('#evDate').value=today();loadLocal();syncToForm();if(state.subject.documentId||fullName())state.queries=queryTemplates();renderAll();updateValidation();
 </script>
 </body>
